@@ -10,6 +10,10 @@ class AnggotaController extends Controller
     public function index()
     {
         // TODO Fase 4: data anggota diambil dari database (Livewire DaftarAnggota).
+        if (request()->routeIs('sekretaris.anggota.*')) {
+            return view('sekretaris.anggota.index');
+        }
+
         return view('admin.anggota.index');
     }
 

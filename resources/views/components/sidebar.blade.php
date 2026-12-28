@@ -23,10 +23,13 @@
         }
         $items[] = ['route' => 'hari-libur.index', 'icon' => 'event_busy', 'label' => 'Hari Libur'];
         $items[] = ['route' => 'rekap.index', 'icon' => 'assignment_turned_in', 'label' => 'Rekap Kehadiran'];
-        if ($role === 'admin') {
-            $items[] = ['route' => 'settings.index', 'icon' => 'settings', 'label' => 'Settings'];
-        }
         $subtitle = 'Admin Dashboard';
+    } elseif ($role === 'sekretaris') {
+        $items[] = ['route' => 'sekretaris.index', 'icon' => 'dashboard', 'label' => 'Dashboard'];
+        $items[] = ['route' => 'sekretaris.anggota.index', 'icon' => 'groups', 'label' => 'Data Anggota'];
+        $items[] = ['route' => 'sekretaris.settings.index', 'icon' => 'settings', 'label' => 'Settings'];
+        $items[] = ['route' => 'sekretaris.generator-surat', 'icon' => 'edit_document', 'label' => 'Generator Surat'];
+        $subtitle = 'Sekretaris Dashboard';
     } else {
         $items[] = ['route' => 'anggota.dashboard', 'icon' => 'dashboard', 'label' => 'Dashboard'];
         $items[] = ['route' => 'anggota.izin', 'icon' => 'fact_check', 'label' => 'Riwayat Izin/Sakit'];

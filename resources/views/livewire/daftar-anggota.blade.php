@@ -100,12 +100,14 @@
                                     <button wire:click="openView({{ $member->id }})" class="w-9 h-9 flex items-center justify-center bg-transparent text-gray-400 dark:text-gray-500 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" title="Lihat Detail">
                                         <span class="material-symbols-outlined text-[20px]">visibility</span>
                                     </button>
-                                    <button wire:click="edit({{ $member->id }})" class="w-9 h-9 flex items-center justify-center bg-transparent text-gray-400 dark:text-gray-500 rounded-xl hover:bg-amber-50 dark:hover:bg-amber-900/30 hover:text-amber-500 dark:hover:text-amber-400 transition-colors" title="Edit Data">
-                                        <span class="material-symbols-outlined text-[20px]">edit</span>
-                                    </button>
-                                    <button wire:click="openDelete({{ $member->id }})" class="w-9 h-9 flex items-center justify-center bg-transparent text-gray-400 dark:text-gray-500 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-500 dark:hover:text-red-400 transition-colors" title="Hapus Data">
-                                        <span class="material-symbols-outlined text-[20px]">delete</span>
-                                    </button>
+                                    @if ($canManage)
+                                        <button wire:click="edit({{ $member->id }})" class="w-9 h-9 flex items-center justify-center bg-transparent text-gray-400 dark:text-gray-500 rounded-xl hover:bg-amber-50 dark:hover:bg-amber-900/30 hover:text-amber-500 dark:hover:text-amber-400 transition-colors" title="Edit Data">
+                                            <span class="material-symbols-outlined text-[20px]">edit</span>
+                                        </button>
+                                        <button wire:click="openDelete({{ $member->id }})" class="w-9 h-9 flex items-center justify-center bg-transparent text-gray-400 dark:text-gray-500 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-500 dark:hover:text-red-400 transition-colors" title="Hapus Data">
+                                            <span class="material-symbols-outlined text-[20px]">delete</span>
+                                        </button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -146,6 +148,7 @@
         </div>
     </div>
 
+    @if ($canManage)
     <!-- Add/Edit Member Modal -->
     <div id="addMemberModal" class="modal-overlay fixed inset-0 bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showForm) active @endif">
         <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
@@ -285,6 +288,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     <!-- View Detail Modal -->
     @php $viewed = $this->viewingMember(); @endphp
@@ -355,53 +359,55 @@
         </div>
     @endif
 
-    <!-- Confirm Delete Modal -->
-    @php $deleted = $this->deletingMember(); @endphp
-    @if ($deleted)
-        <div id="deleteModal" class="modal-overlay fixed inset-0 bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showDelete) active @endif">
-            <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center">
-                <div class="w-16 h-16 bg-red-100 dark:bg-red-900/30 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <span class="material-symbols-outlined text-[32px]">warning</span>
-                </div>
-                <h3 class="font-heading font-bold text-lg text-gray-900 dark:text-white mb-2">Hapus Data Anggota?</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">Data <strong class="text-gray-900 dark:text-white">{{ $deleted->nama_lengkap }}</strong> akan dihapus permanen dan tidak dapat dikembalikan.</p>
+    @if ($canManage)
+        <!-- Confirm Delete Modal -->
+        @php $deleted = $this->deletingMember(); @endphp
+        @if ($deleted)
+            <div id="deleteModal" class="modal-overlay fixed inset-0 bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showDelete) active @endif">
+                <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center">
+                    <div class="w-16 h-16 bg-red-100 dark:bg-red-900/30 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="material-symbols-outlined text-[32px]">warning</span>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-gray-900 dark:text-white mb-2">Hapus Data Anggota?</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">Data <strong class="text-gray-900 dark:text-white">{{ $deleted->nama_lengkap }}</strong> akan dihapus permanen dan tidak dapat dikembalikan.</p>
 
-                <div class="flex gap-3 justify-center">
-                    <button wire:click="closeDelete" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Batal</button>
-                    <button wire:click="confirmDelete" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-500 hover:bg-red-600 shadow-md transition-colors">Ya, Hapus</button>
+                    <div class="flex gap-3 justify-center">
+                        <button wire:click="closeDelete" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Batal</button>
+                        <button wire:click="confirmDelete" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-500 hover:bg-red-600 shadow-md transition-colors">Ya, Hapus</button>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        <!-- Import Data Modal -->
+        <div id="importModal" class="modal-overlay fixed inset-0 bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showImport) active @endif">
+            <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+                <div class="px-6 py-4 border-b border-gray-100 dark:border-dark-border flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/50">
+                    <h2 class="font-heading font-bold text-xl text-gray-900 dark:text-white">Import Data Anggota</h2>
+                    <button wire:click="closeImport" class="text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors p-2 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-5">
+                    <div class="w-full bg-white dark:bg-dark-card border-2 border-gray-200 dark:border-gray-700 border-dashed rounded-2xl p-6 text-center cursor-pointer hover:bg-brand-light/50 dark:hover:bg-gray-800 hover:border-brand-blue/50 dark:hover:border-brand-blue/50 transition-colors flex flex-col items-center justify-center gap-2 relative overflow-hidden group">
+                        <input type="file" wire:model="importFile" accept=".xlsx,.xls,.csv" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                        <div class="w-12 h-12 rounded-full bg-gray-50 dark:bg-gray-800 text-gray-400 flex items-center justify-center mb-1 group-hover:bg-white dark:group-hover:bg-gray-700 group-hover:text-brand-blue transition-colors shadow-sm">
+                            <span class="material-symbols-outlined text-[24px]">file_upload</span>
+                        </div>
+                        <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">@if ($importFile) {{ $importFile->getClientOriginalName() }} @else Ketuk untuk unggah file Excel/CSV @endif</span>
+                        <span class="text-[10px] text-gray-400 dark:text-gray-500">Format: NAMA LENGKAP | NIM | TANGGAL LAHIR | JENIS KELAMIN | NO WHATSAPP | FAKULTAS | PROGRAM STUDI | NO BPJS</span>
+                    </div>
+                    @error('importFile')
+                        <p class="text-xs text-red-500 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="px-6 py-4 border-t border-gray-100 dark:border-dark-border bg-gray-50/50 dark:bg-gray-800/50 flex justify-end gap-3">
+                    <button wire:click="closeImport" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Batal</button>
+                    <button wire:click="import" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-blue hover:bg-brand-hover shadow-md transition-colors">Import Data</button>
                 </div>
             </div>
         </div>
     @endif
-
-    <!-- Import Data Modal -->
-    <div id="importModal" class="modal-overlay fixed inset-0 bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showImport) active @endif">
-        <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
-            <div class="px-6 py-4 border-b border-gray-100 dark:border-dark-border flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/50">
-                <h2 class="font-heading font-bold text-xl text-gray-900 dark:text-white">Import Data Anggota</h2>
-                <button wire:click="closeImport" class="text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors p-2 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700">
-                    <span class="material-symbols-outlined">close</span>
-                </button>
-            </div>
-
-            <div class="p-6 space-y-5">
-                <div class="w-full bg-white dark:bg-dark-card border-2 border-gray-200 dark:border-gray-700 border-dashed rounded-2xl p-6 text-center cursor-pointer hover:bg-brand-light/50 dark:hover:bg-gray-800 hover:border-brand-blue/50 dark:hover:border-brand-blue/50 transition-colors flex flex-col items-center justify-center gap-2 relative overflow-hidden group">
-                    <input type="file" wire:model="importFile" accept=".xlsx,.xls,.csv" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
-                    <div class="w-12 h-12 rounded-full bg-gray-50 dark:bg-gray-800 text-gray-400 flex items-center justify-center mb-1 group-hover:bg-white dark:group-hover:bg-gray-700 group-hover:text-brand-blue transition-colors shadow-sm">
-                        <span class="material-symbols-outlined text-[24px]">file_upload</span>
-                    </div>
-                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">@if ($importFile) {{ $importFile->getClientOriginalName() }} @else Ketuk untuk unggah file Excel/CSV @endif</span>
-                    <span class="text-[10px] text-gray-400 dark:text-gray-500">Format: NAMA LENGKAP | NIM | TANGGAL LAHIR | JENIS KELAMIN | NO WHATSAPP | FAKULTAS | PROGRAM STUDI | NO BPJS</span>
-                </div>
-                @error('importFile')
-                    <p class="text-xs text-red-500 font-medium">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="px-6 py-4 border-t border-gray-100 dark:border-dark-border bg-gray-50/50 dark:bg-gray-800/50 flex justify-end gap-3">
-                <button wire:click="closeImport" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Batal</button>
-                <button wire:click="import" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-blue hover:bg-brand-hover shadow-md transition-colors">Import Data</button>
-            </div>
-        </div>
-    </div>
 </div>

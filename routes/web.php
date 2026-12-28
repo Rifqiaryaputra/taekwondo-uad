@@ -12,6 +12,7 @@ use App\Http\Controllers\PerizinanController;
 use App\Http\Controllers\PetugasController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RekapController;
+use App\Http\Controllers\Sekretaris\SekretarisController;
 use App\Http\Controllers\SettingsController;
 use App\Livewire\PengajuanIzin;
 use Illuminate\Support\Facades\Route;
@@ -51,6 +52,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::get('/petugas', [PetugasController::class, 'index'])->name('petugas.index');
         Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
+    });
+
+    // Modul Sekretaris (Admin & Sekretaris)
+    Route::middleware('role:admin,sekretaris')->prefix('sekretaris')->name('sekretaris.')->group(function () {
+        Route::get('/', [SekretarisController::class, 'index'])->name('index');
+
+        Route::post('/surat-masuk', [SekretarisController::class, 'storeIncoming'])->name('surat-masuk.store');
+        Route::post('/surat-masuk/{suratMasuk}', [SekretarisController::class, 'updateIncoming'])->name('surat-masuk.update');
+        Route::delete('/surat-masuk/{suratMasuk}', [SekretarisController::class, 'destroyIncoming'])->name('surat-masuk.destroy');
+
+        Route::post('/surat-keluar', [SekretarisController::class, 'storeOutgoing'])->name('surat-keluar.store');
+        Route::post('/surat-keluar/{suratKeluar}', [SekretarisController::class, 'updateOutgoing'])->name('surat-keluar.update');
+        Route::delete('/surat-keluar/{suratKeluar}', [SekretarisController::class, 'destroyOutgoing'])->name('surat-keluar.destroy');
+
+        Route::post('/arsip', [SekretarisController::class, 'storeArchive'])->name('arsip.store');
+        Route::post('/arsip/{notulensiArsip}', [SekretarisController::class, 'updateArchive'])->name('arsip.update');
+        Route::delete('/arsip/{notulensiArsip}', [SekretarisController::class, 'destroyArchive'])->name('arsip.destroy');
+
+        Route::get('/generator-surat', [SekretarisController::class, 'generatorSurat'])->name('generator-surat');
+
+        // Dipindahkan ke Sekretaris (Full Akses)
+        Route::get('/data-anggota', [AnggotaController::class, 'index'])->name('anggota.index');
+        Route::get('/data-anggota/export', [AnggotaController::class, 'export'])->name('anggota.export');
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     });
 

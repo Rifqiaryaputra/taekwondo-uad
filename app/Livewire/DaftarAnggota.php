@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -23,6 +24,9 @@ class DaftarAnggota extends Component
 {
     use WithFileUploads;
     use WithPagination;
+
+    #[Locked]
+    public bool $sekretarisContext = false;
 
     public string $search = '';
 
@@ -70,9 +74,25 @@ class DaftarAnggota extends Component
 
     public $foto;
 
+    public function mount(): void
+    {
+        $this->sekretarisContext = auth()->user()?->role === 'sekretaris'
+            || request()->routeIs('sekretaris.*');
+    }
+
     public function updatedFakultasId(): void
     {
         $this->program_studi_id = '';
+    }
+
+    private function canManageAnggota(): bool
+    {
+        return auth()->user()?->role === 'sekretaris' || $this->sekretarisContext;
+    }
+
+    private function ensureCanManage(): void
+    {
+        abort_unless($this->canManageAnggota(), 403);
     }
 
     protected function filteredQuery(): Builder
@@ -116,6 +136,7 @@ class DaftarAnggota extends Component
     #[On('tambahAnggota')]
     public function openForm(int $id = 0): void
     {
+        $this->ensureCanManage();
         $this->resetForm();
         $this->foto = null;
         $this->fotoLama = null;
@@ -125,6 +146,7 @@ class DaftarAnggota extends Component
 
     public function edit(int $id): void
     {
+        $this->ensureCanManage();
         $item = Anggota::findOrFail($id);
 
         $this->resetForm();
@@ -154,6 +176,7 @@ class DaftarAnggota extends Component
 
     public function save(): void
     {
+        $this->ensureCanManage();
         $this->nama = ucwords(trim($this->nama));
         $this->wa = trim($this->wa);
 
@@ -279,6 +302,7 @@ class DaftarAnggota extends Component
 
     public function openDelete(int $id): void
     {
+        $this->ensureCanManage();
         $this->deletingId = $id;
         $this->showDelete = true;
     }
@@ -291,6 +315,7 @@ class DaftarAnggota extends Component
 
     public function confirmDelete(): void
     {
+        $this->ensureCanManage();
         $service = app(AnggotaService::class);
         $anggota = Anggota::find($this->deletingId);
 
@@ -342,6 +367,7 @@ class DaftarAnggota extends Component
     #[On('importAnggota')]
     public function openImport(): void
     {
+        $this->ensureCanManage();
         $this->showImport = true;
         $this->importFile = null;
     }
@@ -354,6 +380,7 @@ class DaftarAnggota extends Component
 
     public function import(): void
     {
+        $this->ensureCanManage();
         $this->validate([
             'importFile' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
         ]);
@@ -405,6 +432,7 @@ class DaftarAnggota extends Component
             'listProdiFilter' => $this->fakultasFilter !== ''
                 ? ProgramStudi::where('fakultas_id', $this->fakultasFilter)->get()
                 : ProgramStudi::all(),
+            'canManage' => $this->canManageAnggota(),
         ]);
     }
 }

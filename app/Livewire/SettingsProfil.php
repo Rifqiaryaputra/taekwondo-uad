@@ -38,6 +38,8 @@ class SettingsProfil extends Component
 
     public function save(): void
     {
+        abort_unless(in_array(auth()->user()?->role, ['admin', 'sekretaris'], true), 403);
+
         $this->validate([
             'namaUnit' => ['required', 'string', 'max:255'],
             'namaUniversitas' => ['required', 'string', 'max:255'],
