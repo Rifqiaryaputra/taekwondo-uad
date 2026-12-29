@@ -153,6 +153,88 @@ class AnggotaService
     }
 
     /**
+     * Kompres gambar (max 300x300, JPEG 80%) lalu kembalikan sebagai Data URI
+     * siap simpan ke kolom foto_base64.
+     */
+    public function compressImageToDataUri(string $path, int $maxDimension = 300, int $quality = 80): string
+    {
+        $contents = @file_get_contents($path);
+        if ($contents === false || $contents === '') {
+            throw new \RuntimeException('File foto tidak dapat dibaca.');
+        }
+
+        $source = @imagecreatefromstring($contents);
+        if ($source === false) {
+            throw new \RuntimeException('Format gambar foto tidak didukung.');
+        }
+
+        $width = imagesx($source);
+        $height = imagesy($source);
+
+        $scale = min(1, $maxDimension / max($width, $height, 1));
+        $newWidth = max(1, (int) round($width * $scale));
+        $newHeight = max(1, (int) round($height * $scale));
+
+        $canvas = imagecreatetruecolor($newWidth, $newHeight);
+        $white = imagecolorallocate($canvas, 255, 255, 255);
+        imagefilledrectangle($canvas, 0, 0, $newWidth, $newHeight, $white);
+        imagecopyresampled($canvas, $source, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+
+        ob_start();
+        imagejpeg($canvas, null, $quality);
+        $jpeg = (string) ob_get_clean();
+
+        imagedestroy($canvas);
+        imagedestroy($source);
+
+        if ($jpeg === '') {
+            throw new \RuntimeException('Gagal mengompres foto.');
+        }
+
+        return 'data:image/jpeg;base64,'.base64_encode($jpeg);
+    }
+
+    /**
+     * Simpan foto upload sebagai Data URI base64 di database.
+     */
+    public function storeFotoBase64(UploadedFile $file): string
+    {
+        $realPath = $file->getRealPath();
+        if ($realPath === false) {
+            throw new \RuntimeException('File foto tidak valid.');
+        }
+
+        return $this->compressImageToDataUri($realPath);
+    }
+
+    /**
+     * Cari lokasi fisik foto lama (public/dobok-photos, storage/app/public, dsb).
+     */
+    public function resolveFotoPath(?string $fotoPath): ?string
+    {
+        $path = trim((string) $fotoPath);
+        if ($path === '') {
+            return null;
+        }
+
+        $path = ltrim($path, '/\\');
+        $path = preg_replace('#^public/#', '', $path);
+
+        $candidates = [
+            public_path($path),
+            storage_path('app/public/'.preg_replace('#^storage/#', '', $path)),
+        ];
+
+        foreach ($candidates as $candidate) {
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Hapus file (QR/foto) dari public jika ada.
      */
     public function deleteFile(string $relativePath): void

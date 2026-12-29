@@ -29,6 +29,7 @@ class Anggota extends Model
         'jenis_kelamin',
         'no_whatsapp',
         'foto_dobok',
+        'foto_base64',
         'fakultas_id',
         'program_studi_id',
         'no_bpjs',
@@ -84,6 +85,38 @@ class Anggota extends Model
     public function qrDownloadFilename(): string
     {
         return app(AnggotaService::class)->qrFilename($this);
+    }
+
+    /**
+     * Foto anggota siap pakai untuk <img src="...">.
+     * Prioritas: data URI base64 di database, lalu file lama di disk public, lalu null.
+     */
+    public function getFotoUrlAttribute(): ?string
+    {
+        if (filled($this->foto_base64)) {
+            return $this->foto_base64;
+        }
+
+        $path = trim((string) $this->foto_dobok);
+
+        if ($path === '') {
+            return null;
+        }
+
+        if (str_starts_with($path, 'data:') || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        if (file_exists(public_path($path))) {
+            return asset($path);
+        }
+
+        $storageRelative = ltrim(preg_replace('#^/?storage/#', '', $path), '/');
+        if (file_exists(storage_path('app/public/'.$storageRelative))) {
+            return asset('storage/'.$storageRelative);
+        }
+
+        return null;
     }
 
     public function user(): HasOne

@@ -10,7 +10,7 @@
     <!-- Header + Aksi -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-            <h1 class="font-heading font-extrabold text-3xl text-gray-900 dark:text-white tracking-tight">Riwayat Izin & Sakit</h1>
+            <h1 class="font-heading font-extrabold text-2xl sm:text-3xl text-gray-900 dark:text-white tracking-tight">Riwayat Izin & Sakit</h1>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-2 font-medium">Ajukan izin/sakit dan pantau status pengajuan Anda.</p>
         </div>
         <button type="button" wire:click="validasiDanBukaForm"
@@ -65,7 +65,7 @@
     @if ($showForm)
         <div class="fixed inset-0 z-[60] flex items-center justify-center p-4">
         <div class="absolute inset-0 bg-gray-900/40 dark:bg-gray-900/70 backdrop-blur-sm transition-opacity" wire:click="toggleForm(false)"></div>
-        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md relative z-10 animate-[fadeIn_0.2s_ease-out] overflow-hidden flex flex-col max-h-[90vh] transition-colors duration-300">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md relative z-10 animate-[fadeIn_0.2s_ease-out] overflow-y-auto flex flex-col max-h-[90vh] transition-colors duration-300">
 
             <div class="p-5 md:p-6 border-b border-gray-50 dark:border-gray-700 flex justify-between items-start bg-white dark:bg-gray-800 transition-colors">
                 <div>
@@ -190,7 +190,7 @@
     <!-- Modal Konfirmasi Batalkan Pengajuan -->
     <div x-data="{ showCancelModal: false, requestId: null }" @open-cancel-modal.window="showCancelModal = true; requestId = $event.detail.id">
         <div x-show="showCancelModal" x-cloak x-transition.opacity class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-gray-900/50 dark:bg-gray-900/70 backdrop-blur-sm" @click.self="showCancelModal = false">
-            <div class="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-3xl p-6 w-[90%] max-w-sm text-center shadow-xl animate-[fadeIn_0.2s_ease-out]">
+            <div class="bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-3xl p-6 w-[90%] max-w-sm max-h-[90vh] overflow-y-auto text-center shadow-xl animate-[fadeIn_0.2s_ease-out]">
                 <div class="bg-red-50 dark:bg-red-500/10 text-red-500 w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4">
                     <span class="material-symbols-outlined text-[32px]">delete</span>
                 </div>

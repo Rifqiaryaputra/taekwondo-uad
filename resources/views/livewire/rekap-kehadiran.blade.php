@@ -2,7 +2,7 @@
     <!-- Header: Title + Export Actions (aligned on the same row) -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
         <div>
-            <h1 class="font-heading font-extrabold text-3xl text-gray-900 dark:text-white tracking-tight">Rekap Kehadiran</h1>
+            <h1 class="font-heading font-extrabold text-2xl sm:text-3xl text-gray-900 dark:text-white tracking-tight">Rekap Kehadiran</h1>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-2 font-medium">Filter dan unduh data absensi anggota untuk laporan periodik</p>
         </div>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto mt-4 sm:mt-0">
@@ -135,14 +135,17 @@
         <!-- Pagination -->
         <div class="p-5 md:p-6 border-t border-gray-100 dark:border-gray-700 flex flex-col sm:flex-row items-center justify-between text-sm text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 gap-4">
             <span class="font-medium text-xs md:text-sm">Menampilkan {{ $anggota->count() }} dari {{ $anggota->total() }} anggota</span>
-            <div class="flex gap-1.5">
+            <div class="flex flex-wrap items-center justify-center gap-1.5 w-full sm:w-auto">
                 <button type="button" wire:key="rekap-page-prev" wire:click="previousPage" @disabled($anggota->onFirstPage())
                     class="px-3.5 py-2 md:px-3 md:py-1.5 border border-gray-200 dark:border-gray-700 rounded-lg font-medium transition-colors {{ $anggota->onFirstPage() ? 'bg-gray-50 dark:bg-gray-800/50 text-gray-400 dark:text-gray-600 cursor-not-allowed' : 'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300' }}">
                     Prev
                 </button>
+                <span class="sm:hidden px-2 text-xs font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                    Hal {{ $anggota->currentPage() }} / {{ $anggota->lastPage() }}
+                </span>
                 @for ($i = 1; $i <= $anggota->lastPage(); $i++)
                     <button type="button" wire:key="rekap-page-{{ $i }}" wire:click="gotoPage({{ $i }})"
-                        class="{{ $i === $anggota->currentPage() ? 'w-10 md:w-8 py-2 md:py-1.5 bg-brand-blue text-white rounded-lg font-bold shadow-md shadow-brand-blue/20' : 'w-10 md:w-8 py-2 md:py-1.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-brand-blue dark:hover:text-white font-medium transition-colors' }}">
+                        class="hidden sm:inline-flex items-center justify-center {{ $i === $anggota->currentPage() ? 'w-10 md:w-8 py-2 md:py-1.5 bg-brand-blue text-white rounded-lg font-bold shadow-md shadow-brand-blue/20' : 'w-10 md:w-8 py-2 md:py-1.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-brand-blue dark:hover:text-white font-medium transition-colors' }}">
                         {{ $i }}
                     </button>
                 @endfor
@@ -158,16 +161,16 @@
     @if (auth()->check() && auth()->user()->role === 'admin')
     <!-- Edit Attendance Modal (Admin Only) -->
     <div id="editModal" class="modal-overlay fixed inset-0 bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showEditModal) active @endif">
-        <div class="modal-content bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div class="modal-content bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col">
 
-            <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/50">
+            <div class="px-4 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/50">
                 <h2 class="font-heading font-bold text-lg text-gray-900 dark:text-white">Edit Absensi</h2>
                 <button wire:click="closeEditModal" class="text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors p-2 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700">
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
 
-            <div class="p-6 overflow-y-auto">
+            <div class="p-4 sm:p-6">
                 @if ($selectedAnggota)
                     <div class="flex items-center gap-3 mb-5">
                         <div class="w-11 h-11 rounded-full bg-brand-light dark:bg-brand-blue/20 flex items-center justify-center text-brand-blue dark:text-brand-light font-bold">
@@ -212,7 +215,7 @@
     @if ($showModalKoreksi)
     <!-- Koreksi Absensi Massal Modal -->
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 dark:bg-black/70 backdrop-blur-sm" wire:click.self="$set('showModalKoreksi', false)">
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-3xl mx-auto max-h-[90vh] flex flex-col overflow-hidden border border-gray-100 dark:border-gray-700" style="max-width: 48rem; width: 100%;">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-3xl mx-auto max-h-[90vh] flex flex-col overflow-y-auto border border-gray-100 dark:border-gray-700" style="max-width: 48rem; width: 100%;">
             <!-- Header Modal -->
             <div class="flex items-start justify-between p-5 border-b border-gray-100 dark:border-gray-700">
                 <div>
@@ -269,11 +272,11 @@
             </div>
 
             <!-- Footer Modal -->
-            <div class="p-5 border-t border-gray-100 dark:border-gray-700 flex justify-end gap-3 bg-white dark:bg-gray-800">
-                <button type="button" wire:click="$set('showModalKoreksi', false)" class="px-5 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-full hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+            <div class="p-5 border-t border-gray-100 dark:border-gray-700 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 bg-white dark:bg-gray-800">
+                <button type="button" wire:click="$set('showModalKoreksi', false)" class="w-full sm:w-auto px-5 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-full hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                     Batal
                 </button>
-                <button type="button" wire:click="simpanKoreksi" wire:loading.attr="disabled" wire:target="simpanKoreksi" class="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-brand-blue rounded-full hover:bg-brand-hover shadow-lg shadow-brand-blue/30 disabled:opacity-60 disabled:cursor-not-allowed transition-colors">
+                <button type="button" wire:click="simpanKoreksi" wire:loading.attr="disabled" wire:target="simpanKoreksi" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2 text-sm font-medium text-white bg-brand-blue rounded-full hover:bg-brand-hover shadow-lg shadow-brand-blue/30 disabled:opacity-60 disabled:cursor-not-allowed transition-colors">
                     <span wire:loading.remove wire:target="simpanKoreksi" class="material-symbols-outlined text-[18px]">save</span>
                     <span wire:loading wire:target="simpanKoreksi" class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
                     <span wire:loading.remove wire:target="simpanKoreksi">Simpan Perubahan</span>

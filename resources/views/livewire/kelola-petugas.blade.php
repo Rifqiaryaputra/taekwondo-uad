@@ -16,8 +16,8 @@
                         <tr wire:key="petugas-{{ $p->id }}" class="hover:bg-brand-light/40 dark:hover:bg-gray-700/40 transition-colors group">
                             <td class="py-3 px-4 md:py-4 md:px-6">
                                 <div class="flex items-center gap-2.5 md:gap-4">
-                                    @if ($p->anggota?->foto_dobok)
-                                        <img src="{{ asset($p->anggota->foto_dobok) }}" alt="Foto {{ $p->anggota->nama_lengkap }}" class="w-9 h-9 md:w-11 md:h-11 rounded-full object-cover shadow-md shrink-0">
+                                    @if ($p->anggota?->foto_url)
+                                        <img src="{{ $p->anggota->foto_url }}" alt="Foto {{ $p->anggota->nama_lengkap }}" class="w-9 h-9 md:w-11 md:h-11 rounded-full object-cover shadow-md shrink-0">
                                     @else
                                         <div class="w-9 h-9 md:w-11 md:h-11 rounded-full text-white flex items-center justify-center font-heading font-bold text-base md:text-lg shadow-md shrink-0" style="background-color: {{ $this->avatarColor($p->id) }}">
                                             {{ strtoupper(mb_substr($p->anggota?->nama_lengkap ?? $p->name, 0, 1)) }}
@@ -73,15 +73,15 @@
 
     <!-- Modal Tambah/Edit -->
     <div id="formModal" class="modal-overlay fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showForm) active @endif">
-        <div class="modal-content bg-white dark:bg-gray-800 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col">
-            <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
+        <div class="modal-content bg-white dark:bg-gray-800 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl flex flex-col">
+            <div class="px-4 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
                 <h3 class="font-heading font-bold text-lg text-gray-900 dark:text-white">{{ $editingId ? 'Edit Petugas' : 'Tambah Petugas' }}</h3>
                 <button type="button" wire:click="closeForm" class="text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors focus:outline-none">
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
 
-            <div class="p-6 space-y-5">
+            <div class="p-4 sm:p-6 space-y-5">
                 @if (! $editingId)
                     <div class="relative">
                         <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Cari Anggota <span class="text-red-500">*</span></label>
@@ -144,7 +144,7 @@
 
     <!-- Modal Konfirmasi Hapus -->
     <div id="deleteModal" class="modal-overlay fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showDelete) active @endif">
-        <div class="modal-content bg-white dark:bg-gray-800 w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center">
+        <div class="modal-content bg-white dark:bg-gray-800 w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl p-6 text-center">
             <div class="w-16 h-16 bg-red-100 dark:bg-red-900/30 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span class="material-symbols-outlined text-[32px]">warning</span>
             </div>

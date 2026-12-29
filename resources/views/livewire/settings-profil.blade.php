@@ -2,7 +2,7 @@
     <!-- Header: Title + Save Button -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
         <div>
-            <h1 class="font-heading font-extrabold text-3xl text-gray-900 dark:text-white tracking-tight">Pengaturan Profil</h1>
+            <h1 class="font-heading font-extrabold text-2xl sm:text-3xl text-gray-900 dark:text-white tracking-tight">Pengaturan Profil</h1>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-2 font-medium">Kelola identitas organisasi dan universitas untuk keperluan cetak laporan.</p>
         </div>
         <button type="button" wire:click="save" class="shrink-0 flex items-center justify-center gap-2 px-6 py-3 min-h-[48px] bg-brand-blue text-white rounded-xl md:rounded-full font-semibold text-sm hover:bg-brand-hover shadow-lg shadow-brand-blue/30 transition-colors w-full sm:w-auto mt-4 sm:mt-0">
@@ -12,7 +12,7 @@
     </div>
 
     <!-- Settings Card -->
-    <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-50 dark:border-gray-700 p-6 md:p-8 shadow-card w-full transition-colors duration-300">
+    <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-50 dark:border-gray-700 p-4 sm:p-6 md:p-8 shadow-card w-full transition-colors duration-300">
 
         <!-- Logo Upload Section -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-6 mb-8">

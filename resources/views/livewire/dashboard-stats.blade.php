@@ -2,7 +2,7 @@
     <!-- Header: Title + Export Laporan -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-            <h1 class="font-heading font-extrabold text-3xl text-gray-900 dark:text-white tracking-tight">Overview Internal</h1>
+            <h1 class="font-heading font-extrabold text-2xl sm:text-3xl text-gray-900 dark:text-white tracking-tight">Overview Internal</h1>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-2 font-medium">Ringkasan statistik data real-time Taekwondo UAD</p>
         </div>
         <button type="button" wire:click="exportLaporan"
@@ -23,7 +23,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
         <!-- Left: Demografi -->
-        <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 shadow-card flex flex-col transition-colors duration-300">
+        <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-3xl p-4 sm:p-6 md:p-8 shadow-card flex flex-col transition-colors duration-300">
             <div class="flex items-center justify-between w-full mb-8">
                 <h3 class="font-heading font-bold text-lg text-gray-900 dark:text-white">Statistik Jenis Kelamin</h3>
                 <span class="bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 text-xs font-semibold px-3 py-1 rounded-full">Gender</span>
@@ -63,7 +63,7 @@
         </div>
 
         <!-- Right: Today's Attendance Summary -->
-        <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 shadow-card flex flex-col transition-colors duration-300">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl p-4 sm:p-6 md:p-8 shadow-card flex flex-col transition-colors duration-300">
             <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 mb-8">
                 <h3 class="font-heading font-bold text-lg text-gray-900 dark:text-white flex-1">Kehadiran Hari Ini</h3>
                 <span class="shrink-0 whitespace-nowrap text-xs font-semibold text-gray-400 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full self-start xl:self-auto">{{ now()->translatedFormat('M d, Y') }}</span>
@@ -106,7 +106,7 @@
     </div>
 
     <!-- Row 2.5: Grouped Bar Chart -->
-    <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 shadow-card transition-colors duration-300">
+    <div class="bg-white dark:bg-gray-800 rounded-3xl p-4 sm:p-6 md:p-8 shadow-card transition-colors duration-300">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
             <div>
                 <h3 class="font-heading font-bold text-lg text-gray-900 dark:text-white">Grafik Kehadiran per Hari Latihan</h3>
@@ -130,7 +130,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
         <!-- Left: Most Active Members -->
-        <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 shadow-card transition-colors duration-300">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl p-4 sm:p-6 md:p-8 shadow-card transition-colors duration-300">
             <div class="flex items-center justify-between mb-6">
                 <h3 class="font-heading font-bold text-lg text-gray-900 dark:text-white">Anggota Paling Aktif</h3>
                 <a href="{{ route('rekap.index') }}" class="text-brand-blue dark:text-brand-blue text-sm font-semibold hover:underline bg-brand-light dark:bg-gray-700 px-4 py-1.5 rounded-full transition-colors">View All</a>
@@ -140,16 +140,16 @@
                     <div wire:key="aktif-{{ $anggota['nim'] }}" class="flex flex-row items-center justify-between p-3 md:p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors rounded-2xl border border-transparent hover:border-gray-100 dark:hover:border-gray-600 group gap-2">
                         <div class="flex items-center gap-3 md:gap-4">
                             @if (! empty($anggota['foto']))
-                                <img src="{{ asset($anggota['foto']) }}" alt="Foto {{ $anggota['nama'] }}" class="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover group-hover:scale-110 transition-transform shrink-0">
+                                <img src="{{ $anggota['foto'] }}" alt="Foto {{ $anggota['nama'] }}" class="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover group-hover:scale-110 transition-transform shrink-0">
                             @else
                                 <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-brand-light dark:bg-brand-blue/20 flex items-center justify-center text-brand-blue font-heading font-bold text-base md:text-lg group-hover:scale-110 transition-transform shrink-0">{{ $anggota['inisial'] }}</div>
                             @endif
-                            <div>
-                                <p class="font-bold text-gray-900 dark:text-white text-sm md:text-base">{{ $anggota['nama'] }}</p>
+                            <div class="min-w-0">
+                                <p class="font-bold text-gray-900 dark:text-white text-sm md:text-base truncate">{{ $anggota['nama'] }}</p>
                                 <p class="text-xs text-gray-400 font-medium mt-0.5">{{ $anggota['nim'] }}</p>
                             </div>
                         </div>
-                        <span class="inline-flex items-center gap-1.5 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 px-2.5 py-1.5 md:px-3 md:py-1.5 rounded-full text-[10px] md:text-xs font-bold whitespace-nowrap">
+                        <span class="inline-flex shrink-0 items-center gap-1.5 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 px-2.5 py-1.5 md:px-3 md:py-1.5 rounded-full text-[10px] md:text-xs font-bold whitespace-nowrap">
                             <span class="material-symbols-outlined text-[14px]">local_fire_department</span>
                             <span class="hidden sm:inline">{{ $anggota['kehadiran'] }} Kehadiran</span>
                             <span class="sm:hidden">{{ $anggota['kehadiran'] }}x</span>
@@ -160,7 +160,7 @@
         </div>
 
         <!-- Right: Frequent Alfa -->
-        <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 shadow-card transition-colors duration-300">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl p-4 sm:p-6 md:p-8 shadow-card transition-colors duration-300">
             <div class="flex items-center justify-between mb-6">
                 <h3 class="font-heading font-bold text-lg text-gray-900 dark:text-white">Paling Sering Alfa</h3>
                 <a href="{{ route('rekap.index') }}" class="text-brand-blue dark:text-brand-blue text-sm font-semibold hover:underline bg-brand-light dark:bg-gray-700 px-4 py-1.5 rounded-full transition-colors">View All</a>
@@ -170,16 +170,16 @@
                     <div wire:key="alfa-{{ $anggota['nim'] }}" class="flex flex-row items-center justify-between p-3 md:p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors rounded-2xl border border-transparent hover:border-gray-100 dark:hover:border-gray-600 group gap-2">
                         <div class="flex items-center gap-3 md:gap-4">
                             @if (! empty($anggota['foto']))
-                                <img src="{{ asset($anggota['foto']) }}" alt="Foto {{ $anggota['nama'] }}" class="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover group-hover:scale-110 transition-transform shrink-0">
+                                <img src="{{ $anggota['foto'] }}" alt="Foto {{ $anggota['nama'] }}" class="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover group-hover:scale-110 transition-transform shrink-0">
                             @else
                                 <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-red-50 dark:bg-red-900/30 flex items-center justify-center text-red-500 dark:text-red-400 font-heading font-bold text-base md:text-lg group-hover:scale-110 transition-transform shrink-0">{{ $anggota['inisial'] }}</div>
                             @endif
-                            <div>
-                                <p class="font-bold text-gray-900 dark:text-white text-sm md:text-base">{{ $anggota['nama'] }}</p>
+                            <div class="min-w-0">
+                                <p class="font-bold text-gray-900 dark:text-white text-sm md:text-base truncate">{{ $anggota['nama'] }}</p>
                                 <p class="text-xs text-gray-400 font-medium mt-0.5">{{ $anggota['nim'] }}</p>
                             </div>
                         </div>
-                        <span class="inline-flex items-center gap-1.5 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-2.5 py-1.5 md:px-3 md:py-1.5 rounded-full text-[10px] md:text-xs font-bold whitespace-nowrap">
+                        <span class="inline-flex shrink-0 items-center gap-1.5 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-2.5 py-1.5 md:px-3 md:py-1.5 rounded-full text-[10px] md:text-xs font-bold whitespace-nowrap">
                             <span class="material-symbols-outlined text-[14px]">warning</span>
                             {{ $anggota['alfa'] }} Alfa
                         </span>

@@ -211,7 +211,7 @@
     <!-- Edit Status Modal -->
     <div id="editStatusModal" wire:ignore.self class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center px-4">
         <div class="absolute inset-0 bg-gray-900/40 dark:bg-gray-900/70 backdrop-blur-sm transition-opacity" onclick="closeModal('editStatusModal')"></div>
-        <div class="modal-content relative bg-white dark:bg-gray-800 rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden border border-gray-100 dark:border-gray-700">
+        <div class="modal-content relative bg-white dark:bg-gray-800 rounded-3xl w-full max-w-sm max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-gray-700">
             <div class="px-6 py-5 flex items-center justify-between border-b border-gray-50 dark:border-gray-700/50">
                 <h3 class="font-heading font-bold text-lg text-gray-900 dark:text-white">Edit Status Kehadiran</h3>
                 <button type="button" onclick="closeModal('editStatusModal')" class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-gray-700/50 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white flex items-center justify-center transition-colors focus:outline-none">
@@ -251,7 +251,7 @@
             class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-sm px-4">
             <div class="absolute inset-0" @click="showCloseModal = false"></div>
             <div x-cloak x-show="showCloseModal" x-transition.scale.origin.center.duration.200ms
-                class="relative bg-white rounded-[2rem] p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl">
+                class="relative bg-white rounded-[2rem] p-6 sm:p-8 max-w-sm w-full max-h-[90vh] overflow-y-auto text-center shadow-2xl">
                 <div class="bg-red-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-red-500">
                     <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>

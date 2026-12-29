@@ -72,6 +72,8 @@ class DaftarAnggota extends Component
 
     public ?string $fotoLama = null;
 
+    public ?string $foto_cropped_base64 = null;
+
     public $foto;
 
     public function mount(): void
@@ -140,6 +142,7 @@ class DaftarAnggota extends Component
         $this->resetForm();
         $this->foto = null;
         $this->fotoLama = null;
+        $this->foto_cropped_base64 = null;
         $this->editingId = $id > 0 ? $id : null;
         $this->showForm = true;
     }
@@ -151,7 +154,8 @@ class DaftarAnggota extends Component
 
         $this->resetForm();
         $this->foto = null;
-        $this->fotoLama = $item->foto_dobok;
+        $this->fotoLama = $item->foto_url;
+        $this->foto_cropped_base64 = null;
         $this->editingId = $item->id;
         $this->nama = $item->nama_lengkap;
         $this->nim = $item->nim;
@@ -172,6 +176,7 @@ class DaftarAnggota extends Component
         $this->resetForm();
         $this->foto = null;
         $this->fotoLama = null;
+        $this->foto_cropped_base64 = null;
     }
 
     public function save(): void
@@ -188,6 +193,11 @@ class DaftarAnggota extends Component
             'bpjs' => ['nullable', 'string', 'max:50'],
             'status_anggota' => ['required', Rule::in(Anggota::statusList())],
             'foto' => ['nullable', 'image', 'mimes:png,jpg,jpeg', 'max:2048'],
+            'foto_cropped_base64' => ['nullable', 'string', 'max:2000000', function (string $attribute, mixed $value, \Closure $fail) {
+                if (filled($value) && ! preg_match('#^data:image/jpeg;base64,[A-Za-z0-9+/=]+$#', $value)) {
+                    $fail('Format foto hasil crop tidak valid.');
+                }
+            }],
         ];
 
         if ($isEdit) {
@@ -236,6 +246,10 @@ class DaftarAnggota extends Component
         $idAnggota = $service->generateIdAnggota($this->nim);
         $qrCode = $service->generateQrCode($idAnggota);
 
+        $fotoBase64 = filled($this->foto_cropped_base64)
+            ? $this->foto_cropped_base64
+            : ($this->foto ? $service->storeFotoBase64($this->foto) : null);
+
         $anggota = Anggota::create([
             'id_anggota' => $idAnggota,
             'nama_lengkap' => $this->nama,
@@ -248,7 +262,7 @@ class DaftarAnggota extends Component
             'no_bpjs' => $this->bpjs !== '' ? $this->bpjs : null,
             'status_anggota' => $this->status_anggota,
             'qr_code' => $qrCode,
-            'foto_dobok' => $this->foto ? $service->storeFotoDobok($this->foto, $idAnggota) : null,
+            'foto_base64' => $fotoBase64,
         ]);
 
         $service->createUser($anggota);
@@ -278,11 +292,10 @@ class DaftarAnggota extends Component
         $anggota->no_bpjs = $this->bpjs !== '' ? $this->bpjs : null;
         $anggota->status_anggota = $this->status_anggota;
 
-        if ($this->foto) {
-            if ($anggota->foto_dobok) {
-                $service->deleteFile($anggota->foto_dobok);
-            }
-            $anggota->foto_dobok = $service->storeFotoDobok($this->foto, $anggota->id_anggota);
+        if (filled($this->foto_cropped_base64)) {
+            $anggota->foto_base64 = $this->foto_cropped_base64;
+        } elseif ($this->foto) {
+            $anggota->foto_base64 = $service->storeFotoBase64($this->foto);
         }
 
         $anggota->save();

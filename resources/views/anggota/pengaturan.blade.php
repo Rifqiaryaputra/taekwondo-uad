@@ -88,7 +88,7 @@
     <!-- Logout Confirmation Modal -->
     <div x-show="showLogoutModal" style="display: none;" x-transition.opacity
         class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-800 dark:border dark:border-slate-700 rounded-3xl p-6 w-[90%] max-w-sm text-center shadow-xl">
+        <div class="bg-white dark:bg-slate-800 dark:border dark:border-slate-700 rounded-3xl p-6 w-[90%] max-w-sm max-h-[90vh] overflow-y-auto text-center shadow-xl">
             <div class="bg-red-50 dark:bg-red-500/10 text-red-500 w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>

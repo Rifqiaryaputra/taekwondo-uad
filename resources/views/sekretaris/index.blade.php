@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Dashboard Sekretaris — UKM Taekwondo</title>
+    <title>Dashboard Sekretaris â€” UKM Taekwondo</title>
 
     <!-- Google Fonts: Poppins (Headings) & Inter (Body/UI) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -103,6 +103,28 @@
         }
         ::-webkit-scrollbar-thumb:hover {
             background: #94A3B8;
+        }
+
+        /* Bottom sheet Menu Lainnya Sekretaris */
+        #sekretaris-more-sheet {
+            pointer-events: none;
+        }
+        #sekretaris-more-sheet.is-open {
+            pointer-events: auto;
+        }
+        #sekretaris-more-backdrop {
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        #sekretaris-more-panel {
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #sekretaris-more-sheet.is-open #sekretaris-more-backdrop {
+            opacity: 1;
+        }
+        #sekretaris-more-sheet.is-open #sekretaris-more-panel {
+            transform: translateY(0);
         }
 
         /* Perbaikan tampilan dropdown select agar ikon panah rapi */
@@ -232,11 +254,11 @@
 </head>
 <body class="bg-page text-gray-900 antialiased overflow-x-hidden">
 
-    <!-- ==================== SIDEBAR NAVIGASI DESKTOP (FIXED 280px) ==================== -->
-    <aside id="sidebar" class="hidden lg:flex fixed top-0 left-0 z-50 h-screen w-[280px] bg-white shadow-soft flex-col justify-between">
+    <!-- ==================== SIDEBAR NAVIGASI DESKTOP (FIXED 256px) ==================== -->
+    <aside id="sidebar" class="hidden lg:flex fixed top-0 left-0 z-50 h-screen w-64 bg-white shadow-soft flex-col justify-between">
         <div>
             <!-- Logo & Brand Header -->
-            <div class="px-6 pt-7 pb-6 flex items-center gap-3.5">
+            <div class="px-4 pt-7 pb-6 flex items-center gap-3.5">
                 <!-- Logo UKM Taekwondo UAD (File PNG + Fallback SVG) -->
                 <div class="w-12 h-12 shrink-0 flex items-center justify-center relative">
                     @if ($sidebarLogo)
@@ -279,51 +301,51 @@
 
             <!-- Menu Navigasi Sekretaris -->
             <nav class="px-4 space-y-1.5 mt-2">
-                <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
+                <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
                     <div class="flex items-center gap-3.5">
-                        <span class="material-symbols-outlined text-[21px]">dashboard</span>
+                        <span class="material-symbols-outlined text-[20px]">dashboard</span>
                         <span>Dashboard</span>
                     </div>
                 </button>
 
-                <button onclick="navigateTo('surat-masuk')" data-nav="surat-masuk" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
+                <button onclick="navigateTo('surat-masuk')" data-nav="surat-masuk" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
                     <div class="flex items-center gap-3.5">
-                        <span class="material-symbols-outlined text-[21px]">move_to_inbox</span>
+                        <span class="material-symbols-outlined text-[20px]">move_to_inbox</span>
                         <span>Surat Masuk</span>
                     </div>
                 </button>
 
-                <button onclick="navigateTo('surat-keluar')" data-nav="surat-keluar" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
+                <button onclick="navigateTo('surat-keluar')" data-nav="surat-keluar" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
                     <div class="flex items-center gap-3.5">
-                        <span class="material-symbols-outlined text-[21px]">outbox</span>
+                        <span class="material-symbols-outlined text-[20px]">outbox</span>
                         <span>Surat Keluar</span>
                     </div>
                 </button>
 
-                <button onclick="navigateTo('arsip')" data-nav="arsip" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
+                <button onclick="navigateTo('arsip')" data-nav="arsip" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
                     <div class="flex items-center gap-3.5">
-                        <span class="material-symbols-outlined text-[21px]">folder_managed</span>
+                        <span class="material-symbols-outlined text-[20px]">folder_managed</span>
                         <span>Notulensi & Arsip</span>
                     </div>
                 </button>
 
-                <a href="{{ route('sekretaris.generator-surat') }}" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
+                <a href="{{ route('sekretaris.generator-surat') }}" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
                     <div class="flex items-center gap-3.5">
-                        <span class="material-symbols-outlined text-[21px]">edit_document</span>
+                        <span class="material-symbols-outlined text-[20px]">edit_document</span>
                         <span>Generator Surat</span>
                     </div>
                 </a>
 
-                <a href="{{ route('sekretaris.anggota.index') }}" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
+                <a href="{{ route('sekretaris.anggota.index') }}" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
                     <div class="flex items-center gap-3.5">
-                        <span class="material-symbols-outlined text-[21px]">groups</span>
+                        <span class="material-symbols-outlined text-[20px]">groups</span>
                         <span>Data Anggota</span>
                     </div>
                 </a>
 
-                <a href="{{ route('sekretaris.settings.index') }}" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
+                <a href="{{ route('sekretaris.settings.index') }}" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200">
                     <div class="flex items-center gap-3.5">
-                        <span class="material-symbols-outlined text-[21px]">settings</span>
+                        <span class="material-symbols-outlined text-[20px]">settings</span>
                         <span>Pengaturan</span>
                     </div>
                 </a>
@@ -332,12 +354,12 @@
 
         <!-- Footer Sidebar: Dark Mode & Logout -->
         <div class="px-4 py-5 border-t border-gray-100 space-y-1.5">
-            <button onclick="toggleDarkMode()" id="btn-darkmode" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-semibold text-gray-500 hover:bg-brand-light hover:text-brand-blue transition-all duration-200">
-                <span id="darkmode-icon" class="material-symbols-outlined text-[21px]">dark_mode</span>
+            <button onclick="toggleDarkMode()" id="btn-darkmode" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-gray-500 hover:bg-brand-light hover:text-brand-blue transition-all duration-200">
+                <span id="darkmode-icon" class="material-symbols-outlined text-[20px]">dark_mode</span>
                 <span id="darkmode-label">Dark Mode</span>
             </button>
-            <button onclick="openLogoutConfirm()" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-semibold text-status-alfaText hover:bg-status-alfaBg transition-all duration-200">
-                <span class="material-symbols-outlined text-[21px]">logout</span>
+            <button onclick="openLogoutConfirm()" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-status-alfaText hover:bg-status-alfaBg transition-all duration-200">
+                <span class="material-symbols-outlined text-[20px]">logout</span>
                 <span>Logout</span>
             </button>
         </div>
@@ -358,7 +380,7 @@
             @endif
             <div class="min-w-0">
                 <h1 class="font-poppins font-extrabold text-sm sm:text-base text-gray-900 leading-tight truncate">UKM Taekwondo</h1>
-                <p id="mobile-page-subtitle" class="text-[10px] sm:text-[11px] font-medium text-gray-400 truncate">Sekretaris — Dashboard</p>
+                <p id="mobile-page-subtitle" class="text-[10px] sm:text-[11px] font-medium text-gray-400 truncate">Sekretaris â€” Dashboard</p>
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -373,7 +395,7 @@
     </header>
 
     <!-- ==================== KONTEN UTAMA ==================== -->
-    <main class="lg:ml-[280px] min-h-screen pb-24 lg:pb-10">
+    <main class="lg:ml-64 min-h-screen pb-24 md:pb-8">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-6 lg:py-8">
 
             <!-- ========================================================== -->
@@ -496,7 +518,7 @@
                     <!-- Card Mobile -->
                     <div id="dash-recent-cards" class="md:hidden space-y-3"></div>
                     <!-- Tabel Tablet & Desktop -->
-                    <div class="hidden md:block overflow-x-auto">
+                    <div class="hidden md:block w-full overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-gray-50/80 text-[11px] font-bold uppercase tracking-wider text-gray-400">
@@ -541,7 +563,7 @@
                     <!-- Mobile Cards -->
                     <div id="in-cards-body" class="md:hidden space-y-3"></div>
                     <!-- Desktop/Tablet Table -->
-                    <div class="hidden md:block overflow-x-auto">
+                    <div class="hidden md:block w-full overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-gray-50/80 text-[11px] font-bold uppercase tracking-wider text-gray-400">
@@ -586,7 +608,7 @@
                     <!-- Mobile Cards -->
                     <div id="out-cards-body" class="md:hidden space-y-3"></div>
                     <!-- Desktop/Tablet Table -->
-                    <div class="hidden md:block overflow-x-auto">
+                    <div class="hidden md:block w-full overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-gray-50/80 text-[11px] font-bold uppercase tracking-wider text-gray-400">
@@ -651,43 +673,71 @@
 
     <!-- ==================== MOBILE & TABLET BOTTOM NAVIGATION BAR ==================== -->
     <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-gray-100 shadow-soft px-2 py-1.5">
-        <div class="max-w-lg mx-auto grid grid-cols-7 gap-0.5">
-            <button onclick="navigateTo('dashboard')" data-bottom-nav="dashboard" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-[9px] font-bold transition">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">dashboard</span>
+        <div class="max-w-lg mx-auto grid grid-cols-5 gap-1">
+            <button onclick="navigateTo('dashboard')" data-bottom-nav="dashboard" class="bottom-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition">
+                <span class="material-symbols-outlined text-[21px] mb-0.5">grid_view</span>
                 <span>Beranda</span>
             </button>
-            <button onclick="navigateTo('surat-masuk')" data-bottom-nav="surat-masuk" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-[9px] font-bold transition">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">move_to_inbox</span>
+            <button onclick="navigateTo('surat-masuk')" data-bottom-nav="surat-masuk" class="bottom-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition">
+                <span class="material-symbols-outlined text-[21px] mb-0.5">move_to_inbox</span>
                 <span>Masuk</span>
             </button>
-            <button onclick="navigateTo('surat-keluar')" data-bottom-nav="surat-keluar" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-[9px] font-bold transition">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">outbox</span>
+            <button onclick="navigateTo('surat-keluar')" data-bottom-nav="surat-keluar" class="bottom-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition">
+                <span class="material-symbols-outlined text-[21px] mb-0.5">outbox</span>
                 <span>Keluar</span>
             </button>
-            <button onclick="navigateTo('arsip')" data-bottom-nav="arsip" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-[9px] font-bold transition">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">folder_managed</span>
-                <span>Arsip</span>
+            <a href="{{ route('sekretaris.anggota.index') }}" class="bottom-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition text-gray-400 hover:text-brand-blue">
+                <span class="material-symbols-outlined text-[21px] mb-0.5">groups</span>
+                <span>Anggota</span>
+            </a>
+            <button type="button" id="bottomNavMoreBtn" data-bottom-nav="lainnya" onclick="toggleSekretarisMoreSheet()" aria-expanded="false" aria-controls="sekretaris-more-sheet" class="bottom-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition text-gray-400 hover:text-brand-blue">
+                <span class="material-symbols-outlined text-[21px] mb-0.5">apps</span>
+                <span>Lainnya</span>
             </button>
-            <a href="{{ route('sekretaris.generator-surat') }}" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-[9px] font-bold transition text-gray-400 hover:text-brand-blue">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">edit_document</span>
-                <span class="text-center leading-tight">Surat</span>
-            </a>
-            <a href="{{ route('sekretaris.anggota.index') }}" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-[9px] font-bold transition text-gray-400 hover:text-brand-blue">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">groups</span>
-                <span class="text-center leading-tight">Anggota</span>
-            </a>
-            <a href="{{ route('sekretaris.settings.index') }}" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-[9px] font-bold transition text-gray-400 hover:text-brand-blue">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">settings</span>
-                <span class="text-center leading-tight">Pengaturan</span>
-            </a>
         </div>
     </nav>
+
+    <!-- ==================== BOTTOM SHEET MENU LAINNYA ==================== -->
+    <div id="sekretaris-more-sheet" class="lg:hidden fixed inset-0 z-40" aria-hidden="true">
+        <div id="sekretaris-more-backdrop" onclick="closeSekretarisMoreSheet()" class="absolute inset-0 bg-gray-900/50 backdrop-blur-sm"></div>
+        <div id="sekretaris-more-panel" class="absolute bottom-0 left-0 right-0 mx-auto max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl bg-white text-gray-900 border-t border-gray-100 shadow-2xl px-4 pt-3 pb-6">
+            <div class="w-10 h-1.5 rounded-full bg-gray-100 mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Navigasi</p>
+                    <h2 class="font-heading font-bold text-lg">Menu Lainnya</h2>
+                </div>
+                <button type="button" onclick="closeSekretarisMoreSheet()" class="p-2 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors" aria-label="Tutup menu lainnya">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+            @php
+                $indexPageParam = request('page');
+                $moreItemActive = 'flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold bg-brand-light text-brand-blue transition-colors';
+                $moreItemIdle = 'flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-gray-600 hover:bg-brand-light hover:text-brand-blue transition-colors';
+            @endphp
+            <div class="space-y-1.5">
+                <a href="{{ route('sekretaris.index', ['page' => 'arsip']) }}" onclick="closeSekretarisMoreSheet()" class="{{ $indexPageParam === 'arsip' ? $moreItemActive : $moreItemIdle }}">
+                    <span class="material-symbols-outlined text-[21px]">folder_managed</span>
+                    <span>Notulensi & Arsip</span>
+                </a>
+                <a href="{{ route('sekretaris.generator-surat') }}" onclick="closeSekretarisMoreSheet()" class="{{ $moreItemIdle }}">
+                    <span class="material-symbols-outlined text-[21px]">edit_document</span>
+                    <span>Generator Surat</span>
+                </a>
+                <a href="{{ route('sekretaris.settings.index') }}" onclick="closeSekretarisMoreSheet()" class="{{ $moreItemIdle }}">
+                    <span class="material-symbols-outlined text-[21px]">settings</span>
+                    <span>Pengaturan</span>
+                </a>
+            </div>
+        </div>
+    </div>
 
     <!-- ========================================================== -->
     <!-- MODAL 1: TAMBAH / EDIT SURAT MASUK (RINGKAS + UPLOAD FILE) -->
     <!-- ========================================================== -->
     <div id="modal-incoming" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl shadow-soft w-full max-w-lg p-6 sm:p-7 animate-fade-in max-h-[90vh] overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-soft w-full max-w-lg p-5 sm:p-7 animate-fade-in max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-5">
                 <h2 id="modal-in-title" class="font-poppins font-bold text-xl text-gray-900">Catat Surat Masuk</h2>
                 <button onclick="closeModal('modal-incoming')" class="p-2 rounded-xl text-gray-400 hover:bg-gray-100">
@@ -748,7 +798,7 @@
     <!-- MODAL 2: TAMBAH / EDIT SURAT KELUAR (RINGKAS + UPLOAD FILE)-->
     <!-- ========================================================== -->
     <div id="modal-outgoing" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl shadow-soft w-full max-w-lg p-6 sm:p-7 animate-fade-in max-h-[90vh] overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-soft w-full max-w-lg p-5 sm:p-7 animate-fade-in max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-5">
                 <h2 id="modal-out-title" class="font-poppins font-bold text-xl text-gray-900">Buat Surat Keluar</h2>
                 <button onclick="closeModal('modal-outgoing')" class="p-2 rounded-xl text-gray-400 hover:bg-gray-100">
@@ -761,11 +811,11 @@
                     <div>
                         <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Kode Surat *</label>
                         <select id="out-code" onchange="handleOutgoingCodeChange(true)" class="w-full px-4 py-3 rounded-2xl border border-gray-200 text-sm bg-white focus:outline-none focus:border-brand-blue focus:ring-4 focus:ring-brand-light">
-                            <option value="A">A — Proposal</option>
-                            <option value="B">B — LPJ</option>
-                            <option value="C">C — Surat Keterangan</option>
-                            <option value="D" selected>D — Surat Permohonan</option>
-                            <option value="E">E — Lain-lain (Undangan, dll)</option>
+                            <option value="A">A â€” Proposal</option>
+                            <option value="B">B â€” LPJ</option>
+                            <option value="C">C â€” Surat Keterangan</option>
+                            <option value="D" selected>D â€” Surat Permohonan</option>
+                            <option value="E">E â€” Lain-lain (Undangan, dll)</option>
                         </select>
                     </div>
                     <div>
@@ -832,7 +882,7 @@
     <!-- MODAL 3: TAMBAH / EDIT NOTULENSI & ARSIP (RINGKAS + FILE)  -->
     <!-- ========================================================== -->
     <div id="modal-archive" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl shadow-soft w-full max-w-lg p-6 sm:p-7 animate-fade-in max-h-[90vh] overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-soft w-full max-w-lg p-5 sm:p-7 animate-fade-in max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-5">
                 <h2 id="modal-arc-title" class="font-poppins font-bold text-xl text-gray-900">Tambah Notulensi / Arsip</h2>
                 <button onclick="closeModal('modal-archive')" class="p-2 rounded-xl text-gray-400 hover:bg-gray-100">
@@ -894,7 +944,7 @@
     <!-- MODAL 4: BACA DETAIL NOTULENSI / ARSIP                     -->
     <!-- ========================================================== -->
     <div id="modal-detail-archive" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl shadow-soft w-full max-w-lg p-6 sm:p-7 animate-fade-in max-h-[90vh] overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-soft w-full max-w-lg p-5 sm:p-7 animate-fade-in max-h-[90vh] overflow-y-auto">
             <div class="flex items-start justify-between gap-3 mb-4">
                 <div>
                     <span id="detail-arc-badge" class="inline-block mb-2"></span>
@@ -922,7 +972,7 @@
     <!-- MODAL PREVIEW FILE LAMPIRAN                                -->
     <!-- ========================================================== -->
     <div id="modal-preview-file" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-gray-900/40 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl sm:rounded-3xl shadow-soft w-full max-w-5xl p-2 sm:p-4 animate-fade-in max-h-[92vh] flex flex-col">
+        <div class="bg-white rounded-2xl sm:rounded-3xl shadow-soft w-full max-w-5xl p-2 sm:p-4 animate-fade-in max-h-[90vh] overflow-y-auto flex flex-col">
             <div class="flex items-center justify-between gap-2 sm:gap-3 mb-2 sm:mb-4">
                 <div class="flex items-center gap-2 min-w-0 flex-1">
                     <span class="material-symbols-outlined text-brand-blue shrink-0">attach_file</span>
@@ -946,7 +996,7 @@
     <!-- MODAL 5: KONFIRMASI (PENGGANTI window.confirm)             -->
     <!-- ========================================================== -->
     <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl shadow-soft w-full max-w-sm p-6 text-center animate-fade-in">
+        <div class="bg-white rounded-3xl shadow-soft w-full max-w-sm max-h-[90vh] overflow-y-auto p-6 text-center animate-fade-in">
             <div id="confirm-icon-box" class="w-14 h-14 rounded-2xl bg-status-alfaBg text-status-alfaText flex items-center justify-center mx-auto mb-4">
                 <span id="confirm-icon" class="material-symbols-outlined text-[28px]">warning</span>
             </div>
@@ -1017,6 +1067,104 @@
             return (data && data.message) || fallback || 'Terjadi kesalahan saat memproses permintaan.';
         }
 
+        // ---------- BOTTOM SHEET MENU LAINNYA ----------
+        let sekretarisMoreSheetPreviousOverflow = '';
+
+        function openSekretarisMoreSheet() {
+            const sheet = document.getElementById('sekretaris-more-sheet');
+            if (!sheet) return;
+            sheet.classList.add('is-open');
+            sheet.setAttribute('aria-hidden', 'false');
+            const trigger = document.getElementById('bottomNavMoreBtn');
+            if (trigger) trigger.setAttribute('aria-expanded', 'true');
+            if (sekretarisMoreSheetPreviousOverflow === '') {
+                sekretarisMoreSheetPreviousOverflow = document.body.style.overflow || '';
+            }
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSekretarisMoreSheet() {
+            const sheet = document.getElementById('sekretaris-more-sheet');
+            if (!sheet) return;
+            sheet.classList.remove('is-open');
+            sheet.setAttribute('aria-hidden', 'true');
+            const trigger = document.getElementById('bottomNavMoreBtn');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = sekretarisMoreSheetPreviousOverflow || '';
+            sekretarisMoreSheetPreviousOverflow = '';
+        }
+
+        function toggleSekretarisMoreSheet() {
+            const sheet = document.getElementById('sekretaris-more-sheet');
+            if (!sheet) return;
+            if (sheet.classList.contains('is-open')) {
+                closeSekretarisMoreSheet();
+            } else {
+                openSekretarisMoreSheet();
+            }
+        }
+
+        function initSekretarisMoreSheetSwipe() {
+            const sheet = document.getElementById('sekretaris-more-sheet');
+            const panel = document.getElementById('sekretaris-more-panel');
+            if (!sheet || !panel || panel.dataset.swipeBound === '1') return;
+            panel.dataset.swipeBound = '1';
+
+            let touchStartY = 0;
+            let lastDeltaY = 0;
+            let dragging = false;
+
+            panel.addEventListener('touchstart', (e) => {
+                if (!sheet.classList.contains('is-open') || e.touches.length !== 1) return;
+                touchStartY = e.touches[0].clientY;
+                lastDeltaY = 0;
+                dragging = true;
+                panel.style.transition = 'none';
+            }, { passive: true });
+
+            panel.addEventListener('touchmove', (e) => {
+                if (!dragging || e.touches.length !== 1) return;
+                const deltaY = e.touches[0].clientY - touchStartY;
+                lastDeltaY = deltaY;
+                if (deltaY > 0) {
+                    if (e.cancelable) e.preventDefault();
+                    panel.style.transform = `translateY(${deltaY}px)`;
+                } else {
+                    panel.style.transform = 'translateY(0px)';
+                }
+            }, { passive: false });
+
+            const finishSwipe = () => {
+                if (!dragging) return;
+                dragging = false;
+                panel.style.transition = '';
+                void panel.offsetHeight;
+                if (lastDeltaY > 80) {
+                    closeSekretarisMoreSheet();
+                    panel.style.transform = '';
+                } else {
+                    panel.style.transform = '';
+                }
+                lastDeltaY = 0;
+            };
+
+            panel.addEventListener('touchend', finishSwipe);
+            panel.addEventListener('touchcancel', finishSwipe);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initSekretarisMoreSheetSwipe);
+        } else {
+            initSekretarisMoreSheetSwipe();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const sheet = document.getElementById('sekretaris-more-sheet');
+                if (sheet && sheet.classList.contains('is-open')) closeSekretarisMoreSheet();
+            }
+        });
+
         // ---------- NAVIGASI ----------
         function navigateTo(pageName) {
             appState.activePage = pageName;
@@ -1029,30 +1177,31 @@
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 const isActive = btn.dataset.nav === pageName;
                 if (isActive) {
-                    btn.className = 'nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200 bg-brand-blue text-white shadow-colored';
+                    btn.className = 'nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200 bg-brand-blue text-white shadow-colored';
                 } else {
-                    btn.className = 'nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200 text-gray-500 hover:bg-brand-light hover:text-brand-blue';
+                    btn.className = 'nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200 text-gray-500 hover:bg-brand-light hover:text-brand-blue';
                 }
             });
 
             // Style bottom navigation mobile/tablet
             document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
-                const isActive = btn.dataset.bottomNav === pageName;
+                const isActive = btn.dataset.bottomNav === pageName
+                    || (btn.dataset.bottomNav === 'lainnya' && pageName === 'arsip');
                 if (isActive) {
-                    btn.className = 'bottom-nav-btn relative flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] font-bold transition bg-brand-light text-brand-blue';
+                    btn.className = 'bottom-nav-btn relative flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition bg-brand-light text-brand-blue';
                 } else {
-                    btn.className = 'bottom-nav-btn relative flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] font-bold transition text-gray-400 hover:text-brand-blue';
+                    btn.className = 'bottom-nav-btn relative flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition text-gray-400 hover:text-brand-blue';
                 }
             });
 
             const subtitles = {
-                dashboard: 'Sekretaris — Dashboard',
-                'surat-masuk': 'Sekretaris — Surat Masuk',
-                'surat-keluar': 'Sekretaris — Surat Keluar',
-                arsip: 'Sekretaris — Notulensi & Arsip'
+                dashboard: 'Sekretaris â€” Dashboard',
+                'surat-masuk': 'Sekretaris â€” Surat Masuk',
+                'surat-keluar': 'Sekretaris â€” Surat Keluar',
+                arsip: 'Sekretaris â€” Notulensi & Arsip'
             };
             const subtitleEl = document.getElementById('mobile-page-subtitle');
-            if (subtitleEl) subtitleEl.textContent = subtitles[pageName] || 'Sekretaris — Dashboard';
+            if (subtitleEl) subtitleEl.textContent = subtitles[pageName] || 'Sekretaris â€” Dashboard';
 
             renderAll();
         }
@@ -1236,8 +1385,8 @@
             if (!dates.length) return '';
 
             const labelRegexes = [
-                /Hari\s*[/,]?\s*Tanggal\s*[:：]/gi,
-                /Tanggal\s*[:：]/gi,
+                /Hari\s*[/,]?\s*Tanggal\s*[:ï¼š]/gi,
+                /Tanggal\s*[:ï¼š]/gi,
                 /dilaksanakan\s+pada/gi
             ];
             const candidates = [];
@@ -1263,12 +1412,12 @@
         }
 
         function parseNomorSurat(text) {
-            const match = String(text || '').match(/(?:Nomor|No\.?)\s*[:：]\s*([^\n\r]+)/i);
+            const match = String(text || '').match(/(?:Nomor|No\.?)\s*[:ï¼š]\s*([^\n\r]+)/i);
             return match ? match[1].replace(/\s+/g, '').trim() : '';
         }
 
         function parsePerihalSurat(text) {
-            const match = String(text || '').match(/(?:Perihal|Hal)\s*[:：]\s*([^\n\r]+)/i);
+            const match = String(text || '').match(/(?:Perihal|Hal)\s*[:ï¼š]\s*([^\n\r]+)/i);
             return match ? match[1].trim().replace(/\s{2,}/g, ' ') : '';
         }
 
@@ -1290,7 +1439,7 @@
                 /@/.test(line) ||
                 /\bYth\b/i.test(line) ||
                 /\bKepada\b/i.test(line) ||
-                /\d{4}[\s\-–]+\d{3,}/.test(line)
+                /\d{4}[\s\-â€“]+\d{3,}/.test(line)
             );
             const isExcludedLine = line => {
                 const normalized = line.toUpperCase().replace(/[^A-Z\s]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1763,8 +1912,8 @@
                             ${kindBadge}
                             <span class="text-[11px] text-gray-400">${escapeHtml(item.date)}</span>
                         </div>
-                        <p class="font-bold text-sm text-gray-900">${escapeHtml(item.subject)}</p>
-                        <p class="text-xs text-gray-500">${escapeHtml(item.party)} • <span class="font-semibold">${escapeHtml(item.number)}</span></p>
+                        <p class="font-bold text-sm text-gray-900 break-words">${escapeHtml(item.subject)}</p>
+                        <p class="text-xs text-gray-500 break-words">${escapeHtml(item.party)} â€¢ <span class="font-semibold">${escapeHtml(item.number)}</span></p>
                         <div class="pt-1">${renderFilePill(item.raw, item.collection)}</div>
                     </div>
                 `;
@@ -1818,9 +1967,9 @@
                 <div class="p-4 rounded-2xl bg-page/70 border border-gray-100 space-y-3">
                     <div class="space-y-1.5">
                         <span class="inline-block px-2.5 py-0.5 rounded-xl bg-white font-poppins font-bold text-[11px] text-brand-blue border border-brand-light break-all">${escapeHtml(l.nomor_surat)}</span>
-                        <p class="font-bold text-sm text-gray-900">${escapeHtml(l.isi_surat)}</p>
-                        <p class="text-xs text-gray-600">Pengirim: ${escapeHtml(l.pengirim)}</p>
-                        <p class="text-[11px] text-gray-400">Masuk: ${escapeHtml(formatDate(l.tanggal_masuk))} • Kegiatan: ${escapeHtml(formatDate(l.tanggal_kegiatan))}</p>
+                        <p class="font-bold text-sm text-gray-900 break-words">${escapeHtml(l.isi_surat)}</p>
+                        <p class="text-xs text-gray-600 break-words">Pengirim: ${escapeHtml(l.pengirim)}</p>
+                        <p class="text-[11px] text-gray-400">Masuk: ${escapeHtml(formatDate(l.tanggal_masuk))} â€¢ Kegiatan: ${escapeHtml(formatDate(l.tanggal_kegiatan))}</p>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
                         ${renderFilePill(l, 'incomingLetters')}
@@ -2016,8 +2165,8 @@
                             <span class="inline-block px-2.5 py-0.5 rounded-xl bg-white font-poppins font-bold text-[11px] text-brand-blue border border-brand-light">${escapeHtml(l.nomor_surat)}</span>
                             ${getDivisionBadge(l.divisi)}
                         </div>
-                        <p class="text-xs font-bold text-brand-blue">${escapeHtml(l.jenis_surat || '-')}</p>
-                        <p class="font-bold text-sm text-gray-900">${escapeHtml(l.keterangan)}</p>
+                        <p class="text-xs font-bold text-brand-blue break-words">${escapeHtml(l.jenis_surat || '-')}</p>
+                        <p class="font-bold text-sm text-gray-900 break-words">${escapeHtml(l.keterangan)}</p>
                         <p class="text-[11px] text-gray-400">${escapeHtml(formatDate(l.tanggal_surat))}</p>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
@@ -2178,7 +2327,7 @@
                             ${getArchiveTypeBadge(a.jenis_dokumen)}
                             <span class="text-[11px] font-semibold text-gray-400">${escapeHtml(formatDate(a.tanggal))}</span>
                         </div>
-                        <h3 class="font-poppins font-bold text-base text-gray-900 leading-snug">${escapeHtml(a.judul)}</h3>
+                        <h3 class="font-poppins font-bold text-base text-gray-900 leading-snug break-words">${escapeHtml(a.judul)}</h3>
                         ${a.ringkasan ? `<p class="text-xs text-gray-500 mt-2.5 line-clamp-3 leading-relaxed">${escapeHtml(a.ringkasan)}</p>` : ''}
                         <div class="mt-3">${renderFilePill(a, 'archives')}</div>
                     </div>

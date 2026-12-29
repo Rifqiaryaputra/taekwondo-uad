@@ -37,8 +37,69 @@
             </div>
         </div>
 
+        <!-- Mobile Member Cards -->
+        <div class="md:hidden divide-y divide-gray-100 dark:divide-dark-border">
+            @forelse ($members as $member)
+                <div wire:key="member-card-{{ $member->id }}" class="p-4 hover:bg-brand-light/20 dark:hover:bg-gray-800/40 transition-colors">
+                    <div class="flex items-start gap-3">
+                        @if ($member->foto_url)
+                            <img src="{{ $member->foto_url }}" alt="Foto {{ $member->nama_lengkap }}" class="w-14 h-14 rounded-2xl object-cover shadow-md shrink-0">
+                        @else
+                            <div class="w-14 h-14 rounded-2xl {{ $avatarColor($member->id) }} text-white flex items-center justify-center font-heading font-bold text-xl shadow-md shrink-0">
+                                {{ strtoupper(mb_substr($member->nama_lengkap, 0, 1)) }}
+                            </div>
+                        @endif
+                        <div class="min-w-0 flex-1">
+                            <h3 class="font-bold text-gray-900 dark:text-white text-sm leading-snug break-words">{{ $member->nama_lengkap }}</h3>
+                            <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                                <span class="px-2.5 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full text-[11px] font-bold tracking-wide">{{ $member->nim }}</span>
+                                <span class="text-[11px] font-medium text-gray-400 dark:text-gray-500">{{ $member->id_anggota }}</span>
+                                @if ($member->status_anggota !== \App\Models\Anggota::STATUS_AKTIF)
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold {{ $member->status_anggota === \App\Models\Anggota::STATUS_ALUMNI ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400' }}">
+                                        {{ $member->status_anggota === \App\Models\Anggota::STATUS_ALUMNI ? 'Alumni' : 'Non-Aktif' }}
+                                    </span>
+                                @endif
+                                @if ($this->isIncomplete($member))
+                                    <span class="inline-flex items-center gap-1 bg-amber-100 dark:bg-yellow-900/30 text-amber-700 dark:text-yellow-400 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                        <span class="material-symbols-outlined text-[13px]">warning</span> Belum Lengkap
+                                    </span>
+                                @endif
+                                @if (blank($member->no_bpjs))
+                                    <span class="material-symbols-outlined text-[16px] text-amber-500" title="Data belum lengkap (BPJS kosong)">warning</span>
+                                @endif
+                            </div>
+                            <p class="text-xs font-medium text-gray-500 dark:text-gray-400 mt-2 break-words">{{ $member->programStudi?->nama_prodi ?? '-' }}</p>
+                            <p class="text-[11px] font-medium text-gray-400 dark:text-gray-500 mt-0.5 break-words">{{ $member->fakultas?->nama_fakultas ?? '-' }}</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2">
+                        <button wire:click="openView({{ $member->id }})" class="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-semibold transition-colors hover:bg-blue-100 dark:hover:bg-blue-900/50" title="Lihat Detail">
+                            <span class="material-symbols-outlined text-[17px]">visibility</span>
+                            <span>Lihat</span>
+                        </button>
+                        @if ($canManage)
+                            <button wire:click="edit({{ $member->id }})" class="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-xs font-semibold transition-colors hover:bg-amber-100 dark:hover:bg-amber-900/50" title="Edit Data">
+                                <span class="material-symbols-outlined text-[17px]">edit</span>
+                                <span>Edit</span>
+                            </button>
+                            <button wire:click="openDelete({{ $member->id }})" class="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs font-semibold transition-colors hover:bg-red-100 dark:hover:bg-red-900/50" title="Hapus Data">
+                                <span class="material-symbols-outlined text-[17px]">delete</span>
+                                <span>Hapus</span>
+                            </button>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <div class="py-12 px-4 flex flex-col items-center justify-center text-center">
+                    <span class="material-symbols-outlined text-[64px] text-gray-300 dark:text-gray-600 mb-4">search_off</span>
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">Data tidak ditemukan</h3>
+                    <p class="text-sm text-gray-500 dark:text-dark-muted mt-1">Coba sesuaikan filter pencarian Anda.</p>
+                </div>
+            @endforelse
+        </div>
+
         <!-- Table Container -->
-        <div class="overflow-x-auto">
+        <div class="hidden md:block w-full overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[800px]">
                 <thead>
                     <tr class="bg-gray-50/80 dark:bg-gray-800/80 border-b border-gray-100 dark:border-dark-border">
@@ -53,8 +114,8 @@
                     @forelse ($members as $member)
                         <tr wire:key="member-{{ $member->id }}" class="hover:bg-brand-light/30 dark:hover:bg-gray-800/50 transition-colors group">
                             <td class="py-4 px-6">
-                                @if ($member->foto_dobok)
-                                    <img src="{{ asset($member->foto_dobok) }}" alt="Foto {{ $member->nama_lengkap }}" class="w-11 h-11 rounded-full object-cover shadow-md shrink-0">
+                                @if ($member->foto_url)
+                                    <img src="{{ $member->foto_url }}" alt="Foto {{ $member->nama_lengkap }}" class="w-11 h-11 rounded-full object-cover shadow-md shrink-0">
                                 @else
                                     <div class="w-11 h-11 rounded-full {{ $avatarColor($member->id) }} text-white flex items-center justify-center font-heading font-bold text-lg shadow-md">
                                         {{ strtoupper(mb_substr($member->nama_lengkap, 0, 1)) }}
@@ -127,16 +188,19 @@
         </div>
 
         <!-- Pagination -->
-        <div class="p-5 md:p-6 border-t border-gray-100 dark:border-dark-border flex flex-col sm:flex-row items-center justify-between text-sm text-gray-500 dark:text-dark-muted bg-white dark:bg-dark-card gap-4">
-            <span class="font-medium text-xs md:text-sm">Menampilkan {{ $members->count() }} dari {{ $total }} data</span>
-            <div class="flex gap-1.5">
+        <div class="p-4 sm:p-5 md:p-6 border-t border-gray-100 dark:border-dark-border flex flex-col sm:flex-row items-center justify-between text-sm text-gray-500 dark:text-dark-muted bg-white dark:bg-dark-card gap-3 sm:gap-4">
+            <span class="font-medium text-xs md:text-sm text-center sm:text-left">Menampilkan {{ $members->count() }} dari {{ $total }} data</span>
+            <div class="flex flex-wrap items-center justify-center gap-1.5 w-full sm:w-auto">
                 <button type="button" wire:key="page-prev" wire:click="previousPage" @disabled($members->onFirstPage())
                     class="px-3.5 py-2 md:px-3 md:py-1.5 border border-gray-200 dark:border-dark-border rounded-lg font-medium transition-colors {{ $members->onFirstPage() ? 'bg-gray-50 dark:bg-gray-800/50 text-gray-400 dark:text-gray-600 cursor-not-allowed' : 'bg-white dark:bg-dark-card hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300' }}">
                     Prev
                 </button>
+                <span class="sm:hidden px-2 text-xs font-semibold text-gray-500 dark:text-dark-muted whitespace-nowrap">
+                    Hal {{ $members->currentPage() }} / {{ $members->lastPage() }}
+                </span>
                 @for ($i = 1; $i <= $members->lastPage(); $i++)
                     <button type="button" wire:key="page-{{ $i }}" wire:click="gotoPage({{ $i }})"
-                        class="{{ $i === $members->currentPage() ? 'w-10 md:w-8 py-2 md:py-1.5 bg-brand-blue text-white rounded-lg font-bold shadow-md shadow-brand-blue/20' : 'w-10 md:w-8 py-2 md:py-1.5 bg-white dark:bg-dark-card border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-brand-blue dark:hover:text-white font-medium transition-colors' }}">
+                        class="hidden sm:inline-flex items-center justify-center {{ $i === $members->currentPage() ? 'w-10 md:w-8 py-2 md:py-1.5 bg-brand-blue text-white rounded-lg font-bold shadow-md shadow-brand-blue/20' : 'w-10 md:w-8 py-2 md:py-1.5 bg-white dark:bg-dark-card border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-brand-blue dark:hover:text-white font-medium transition-colors' }}">
                         {{ $i }}
                     </button>
                 @endfor
@@ -151,16 +215,16 @@
     @if ($canManage)
     <!-- Add/Edit Member Modal -->
     <div id="addMemberModal" class="modal-overlay fixed inset-0 bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showForm) active @endif">
-        <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col">
 
-            <div class="px-6 py-4 border-b border-gray-100 dark:border-dark-border flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/50">
+            <div class="px-4 sm:px-6 py-4 border-b border-gray-100 dark:border-dark-border flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/50">
                 <h2 class="font-heading font-bold text-xl text-gray-900 dark:text-white">{{ $editingId ? 'Edit Data Anggota' : 'Tambah Anggota Baru' }}</h2>
                 <button wire:click="closeForm" class="text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors p-2 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700">
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
 
-            <div class="p-6 overflow-y-auto">
+            <div class="p-4 sm:p-6">
                 <form wire:submit.prevent="save" class="space-y-5">
                     <!-- Status Keanggotaan -->
                     <div>
@@ -240,9 +304,22 @@
 
                     <!-- Foto Berseragam Dobok -->
                     <div class="space-y-1.5 mt-4">
-                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Foto Berseragam Dobok</label>
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Foto Berseragam Dobok <span class="text-[11px] font-medium text-gray-400">(Rasio 3:4)</span></label>
                         <div class="mt-1 flex flex-col justify-center px-6 pt-5 pb-6 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-xl hover:border-brand-blue dark:hover:border-brand-light transition-colors group relative bg-gray-50/50 dark:bg-gray-800/30">
-                            @if ($foto)
+                            @if ($foto_cropped_base64)
+                                <div class="flex items-center justify-between w-full gap-3">
+                                    <div class="flex items-center gap-3 overflow-hidden">
+                                        <img src="{{ $foto_cropped_base64 }}" class="w-12 h-16 rounded-lg object-cover shrink-0 border border-gray-200 dark:border-gray-600" alt="Foto hasil crop">
+                                        <div class="flex flex-col truncate">
+                                            <span class="text-sm font-semibold text-gray-900 dark:text-white truncate">Foto saat ini</span>
+                                            <span class="text-[10px] font-medium text-green-500 flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">check_circle</span> Foto baru siap disimpan (3:4)</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" wire:click="$set('foto_cropped_base64', null)" class="relative z-20 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-full transition-colors shrink-0" title="Batalkan foto baru">
+                                        <span class="material-symbols-outlined text-[20px]">close</span>
+                                    </button>
+                                </div>
+                            @elseif ($foto)
                                 <div class="flex items-center justify-between w-full">
                                     <div class="flex items-center gap-3 overflow-hidden">
                                         <img src="{{ $foto->temporaryUrl() }}" class="w-10 h-10 rounded-lg object-cover shrink-0" alt="Preview">
@@ -251,13 +328,13 @@
                                             <span class="text-[10px] font-medium text-green-500 flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">check_circle</span> Siap diunggah</span>
                                         </div>
                                     </div>
-                                    <button type="button" wire:click="$set('foto', null)" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-full transition-colors shrink-0" title="Hapus foto">
+                                    <button type="button" wire:click="$set('foto', null)" class="relative z-20 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-full transition-colors shrink-0" title="Hapus foto">
                                         <span class="material-symbols-outlined text-[20px]">close</span>
                                     </button>
                                 </div>
                             @elseif ($fotoLama)
                                 <div class="flex items-center gap-3 overflow-hidden">
-                                    <img src="{{ asset($fotoLama) }}" class="w-10 h-10 rounded-lg object-cover shrink-0" alt="Foto lama">
+                                    <img src="{{ $fotoLama }}" class="w-12 h-16 rounded-lg object-cover shrink-0 border border-gray-200 dark:border-gray-600" alt="Foto saat ini">
                                     <div class="flex flex-col truncate">
                                         <span class="text-sm font-semibold text-gray-900 dark:text-white truncate">Foto saat ini</span>
                                         <span class="text-[10px] font-medium text-gray-400">Pilih file baru untuk mengganti</span>
@@ -273,18 +350,71 @@
                                     <p class="text-xs text-gray-500">PNG, JPG up to 2MB</p>
                                 </div>
                             @endif
-                            <input type="file" wire:model="foto" accept="image/png, image/jpeg" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                            <input type="file" id="fotoAnggotaInput" accept="image/png, image/jpeg" onchange="window.FotoCropper && window.FotoCropper.pick(this)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
                         </div>
                         @error('foto')
+                            <p class="text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
+                        @enderror
+                        @error('foto_cropped_base64')
                             <p class="text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
                         @enderror
                     </div>
                 </form>
             </div>
 
-            <div class="px-6 py-4 border-t border-gray-100 dark:border-dark-border bg-gray-50/50 dark:bg-gray-800/50 flex justify-end gap-3">
-                <button wire:click="closeForm" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Batal</button>
-                <button wire:click="save" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-blue hover:bg-brand-hover shadow-md transition-colors">Simpan Data</button>
+            <div class="px-4 sm:px-6 py-4 border-t border-gray-100 dark:border-dark-border bg-gray-50/50 dark:bg-gray-800/50 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
+                <button wire:click="closeForm" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Batal</button>
+                <button wire:click="save" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-blue hover:bg-brand-hover shadow-md transition-colors">Simpan Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Crop & Penyesuaian Foto Anggota (Rasio 3:4) -->
+    <div id="fotoCropModal" wire:ignore style="display: none; z-index: 130;" class="fixed inset-0 items-center justify-center overflow-y-auto bg-gray-900/70 dark:bg-black/80 backdrop-blur-sm p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="fotoCropTitle">
+        <div class="bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto flex flex-col">
+            <div class="px-5 sm:px-6 py-4 border-b border-gray-100 dark:border-dark-border flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/50">
+                <h2 id="fotoCropTitle" class="font-heading font-bold text-lg sm:text-xl text-gray-900 dark:text-white">Sesuaikan Foto Anggota</h2>
+                <button type="button" onclick="window.FotoCropper.close()" class="text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors p-2 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700" title="Tutup">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-6 space-y-5">
+                <div class="flex justify-center">
+                    <div id="fotoCropViewport" class="relative w-[240px] sm:w-[280px] overflow-hidden rounded-2xl bg-gray-900 shadow-inner ring-1 ring-black/10 border border-gray-700/60" style="aspect-ratio: 3 / 4;">
+                        <canvas id="fotoCropCanvas" class="block w-full h-full select-none" style="touch-action: none;"></canvas>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center gap-2">
+                    <button type="button" id="fotoCropAuto" onclick="window.FotoCropper.autoPosition()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold text-brand-blue dark:text-brand-light bg-brand-light dark:bg-brand-blue/20 hover:bg-blue-100 dark:hover:bg-brand-blue/30 transition-colors disabled:opacity-60 disabled:cursor-wait">
+                        <span class="material-symbols-outlined text-[19px]">center_focus_strong</span>
+                        Atur Posisi Otomatis
+                    </button>
+                    <p id="fotoCropAutoStatus" class="hidden text-center text-xs font-medium text-gray-500 dark:text-gray-400 text-green-600 dark:text-green-400 text-amber-600 dark:text-amber-400"></p>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-3">
+                        <label for="fotoCropZoom" class="text-sm font-semibold text-gray-700 dark:text-gray-300">Perbesar (Zoom)</label>
+                        <button type="button" onclick="window.FotoCropper.reset()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-brand-blue dark:text-brand-light bg-brand-light dark:bg-brand-blue/20 hover:bg-blue-100 dark:hover:bg-brand-blue/30 transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                            Atur ulang
+                        </button>
+                    </div>
+                    <input id="fotoCropZoom" type="range" min="1" max="3" step="0.01" value="1" oninput="window.FotoCropper.zoom(this.value)" class="w-full accent-brand-blue cursor-pointer">
+                </div>
+
+                <ul class="space-y-1.5 text-xs sm:text-[13px] text-gray-500 dark:text-gray-400">
+                    <li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0"></span><span>Wajah terlihat jelas dan menghadap depan</span></li>
+                    <li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0"></span><span>Hanya satu orang dalam foto</span></li>
+                    <li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0"></span><span>Foto otomatis dipotong dengan rasio 3:4</span></li>
+                </ul>
+            </div>
+
+            <div class="px-4 sm:px-6 py-4 border-t border-gray-100 dark:border-dark-border bg-gray-50/50 dark:bg-gray-800/50 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
+                <button type="button" onclick="window.FotoCropper.close()" class="w-full sm:w-auto px-5 py-2.5 rounded-full text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Batal</button>
+                <button type="button" id="fotoCropApply" onclick="window.FotoCropper.apply()" class="w-full sm:w-auto px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-brand-blue hover:bg-brand-hover shadow-md transition-colors disabled:opacity-60 disabled:cursor-wait">Terapkan Foto</button>
             </div>
         </div>
     </div>
@@ -293,8 +423,8 @@
     <!-- View Detail Modal -->
     @php $viewed = $this->viewingMember(); @endphp
     @if ($viewed)
-        <div id="viewMemberModal" class="modal-overlay fixed inset-0 overflow-y-auto bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-start justify-center p-4 @if($showView) active @endif">
-            <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col relative my-12">
+        <div id="viewMemberModal" class="modal-overlay fixed inset-0 overflow-y-auto bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-start justify-center p-3 sm:p-4 @if($showView) active @endif">
+            <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto flex flex-col relative my-4 sm:my-12">
                 <div class="bg-brand-blue h-32 relative">
                     <button wire:click="closeView" class="absolute top-4 right-4 text-white/80 hover:text-white bg-black/20 hover:bg-black/40 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
                         <span class="material-symbols-outlined text-[20px]">close</span>
@@ -302,8 +432,8 @@
                 </div>
 
                 <div class="px-6 pb-8 relative -mt-16">
-                    @if ($viewed->foto_dobok)
-                        <img src="{{ asset($viewed->foto_dobok) }}" alt="Foto {{ $viewed->nama_lengkap }}" class="w-28 h-28 mx-auto rounded-full object-cover border-[6px] border-white dark:border-dark-card shadow-md z-10 relative">
+                    @if ($viewed->foto_url)
+                        <img src="{{ $viewed->foto_url }}" alt="Foto {{ $viewed->nama_lengkap }}" class="w-28 h-28 mx-auto rounded-full object-cover border-[6px] border-white dark:border-dark-card shadow-md z-10 relative">
                     @else
                         <div class="w-28 h-28 mx-auto rounded-full {{ $avatarColor($viewed->id) }} border-[6px] border-white dark:border-dark-card text-white flex items-center justify-center font-heading font-bold text-5xl shadow-md z-10 relative">
                             {{ strtoupper(mb_substr($viewed->nama_lengkap, 0, 1)) }}
@@ -364,7 +494,7 @@
         @php $deleted = $this->deletingMember(); @endphp
         @if ($deleted)
             <div id="deleteModal" class="modal-overlay fixed inset-0 bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showDelete) active @endif">
-                <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center">
+                <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-6 text-center">
                     <div class="w-16 h-16 bg-red-100 dark:bg-red-900/30 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
                         <span class="material-symbols-outlined text-[32px]">warning</span>
                     </div>
@@ -381,16 +511,16 @@
 
         <!-- Import Data Modal -->
         <div id="importModal" class="modal-overlay fixed inset-0 bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showImport) active @endif">
-            <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
-                <div class="px-6 py-4 border-b border-gray-100 dark:border-dark-border flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/50">
+            <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto flex flex-col">
+                <div class="px-4 sm:px-6 py-4 border-b border-gray-100 dark:border-dark-border flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/50">
                     <h2 class="font-heading font-bold text-xl text-gray-900 dark:text-white">Import Data Anggota</h2>
                     <button wire:click="closeImport" class="text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors p-2 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700">
                         <span class="material-symbols-outlined">close</span>
                     </button>
                 </div>
 
-                <div class="p-6 space-y-5">
-                    <div class="w-full bg-white dark:bg-dark-card border-2 border-gray-200 dark:border-gray-700 border-dashed rounded-2xl p-6 text-center cursor-pointer hover:bg-brand-light/50 dark:hover:bg-gray-800 hover:border-brand-blue/50 dark:hover:border-brand-blue/50 transition-colors flex flex-col items-center justify-center gap-2 relative overflow-hidden group">
+                <div class="p-4 sm:p-6 space-y-5">
+                    <div class="w-full bg-white dark:bg-dark-card border-2 border-gray-200 dark:border-gray-700 border-dashed rounded-2xl p-4 sm:p-6 text-center cursor-pointer hover:bg-brand-light/50 dark:hover:bg-gray-800 hover:border-brand-blue/50 dark:hover:border-brand-blue/50 transition-colors flex flex-col items-center justify-center gap-2 relative overflow-hidden group">
                         <input type="file" wire:model="importFile" accept=".xlsx,.xls,.csv" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
                         <div class="w-12 h-12 rounded-full bg-gray-50 dark:bg-gray-800 text-gray-400 flex items-center justify-center mb-1 group-hover:bg-white dark:group-hover:bg-gray-700 group-hover:text-brand-blue transition-colors shadow-sm">
                             <span class="material-symbols-outlined text-[24px]">file_upload</span>
@@ -403,9 +533,9 @@
                     @enderror
                 </div>
 
-                <div class="px-6 py-4 border-t border-gray-100 dark:border-dark-border bg-gray-50/50 dark:bg-gray-800/50 flex justify-end gap-3">
-                    <button wire:click="closeImport" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Batal</button>
-                    <button wire:click="import" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-blue hover:bg-brand-hover shadow-md transition-colors">Import Data</button>
+                <div class="px-4 sm:px-6 py-4 border-t border-gray-100 dark:border-dark-border bg-gray-50/50 dark:bg-gray-800/50 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
+                    <button wire:click="closeImport" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Batal</button>
+                    <button wire:click="import" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-blue hover:bg-brand-hover shadow-md transition-colors">Import Data</button>
                 </div>
             </div>
         </div>

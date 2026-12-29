@@ -9,7 +9,7 @@
         </div>
 
         <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-            <select wire:model.live="statusFilter" class="px-4 py-3 md:py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl md:rounded-xl font-medium text-sm text-gray-600 dark:text-gray-300 focus:outline-none focus:border-brand-blue focus:ring-4 focus:ring-brand-light dark:focus:ring-brand-blue/20 transition-all min-w-[150px] appearance-none cursor-pointer">
+            <select wire:model.live="statusFilter" class="w-full sm:w-auto px-4 py-3 md:py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl md:rounded-xl font-medium text-sm text-gray-600 dark:text-gray-300 focus:outline-none focus:border-brand-blue focus:ring-4 focus:ring-brand-light dark:focus:ring-brand-blue/20 transition-all min-w-[150px] appearance-none cursor-pointer">
                 <option value="">Semua Status</option>
                 <option value="menunggu">Menunggu</option>
                 <option value="disetujui">Disetujui</option>
@@ -47,8 +47,8 @@
                         <tr wire:key="izin-{{ $item->id }}" class="hover:bg-brand-light/40 dark:hover:bg-gray-800/50 transition-colors group align-top">
                             <td class="py-4 px-6">
                                 <div class="flex items-center gap-3">
-                                    @if ($item->anggota?->foto_dobok)
-                                        <img src="{{ asset($item->anggota->foto_dobok) }}" alt="Foto {{ $item->anggota->nama_lengkap }}" class="hidden md:flex w-10 h-10 rounded-full object-cover shrink-0">
+                                    @if ($item->anggota?->foto_url)
+                                        <img src="{{ $item->anggota->foto_url }}" alt="Foto {{ $item->anggota->nama_lengkap }}" class="hidden md:flex w-10 h-10 rounded-full object-cover shrink-0">
                                     @else
                                         <div class="hidden md:flex w-10 h-10 rounded-full bg-brand-blue text-white items-center justify-center font-heading font-bold text-sm shrink-0">
                                             {{ strtoupper(mb_substr($item->anggota?->nama_lengkap ?? '-', 0, 1)) }}

@@ -71,15 +71,15 @@
 
     <!-- Modal Tambah/Edit -->
     <div id="formModal" class="modal-overlay fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showForm) active @endif">
-        <div class="modal-content bg-white dark:bg-gray-800 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col">
-            <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
+        <div class="modal-content bg-white dark:bg-gray-800 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl flex flex-col">
+            <div class="px-4 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center">
                 <h3 class="font-heading font-bold text-lg text-gray-900 dark:text-white">{{ $editingId ? 'Edit Hari Libur' : 'Tambah Hari Libur' }}</h3>
                 <button type="button" wire:click="closeForm" class="text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors focus:outline-none">
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
 
-            <div class="p-6 space-y-5">
+            <div class="p-4 sm:p-6 space-y-5">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Tanggal Mulai <span class="text-red-500">*</span></label>
@@ -108,16 +108,16 @@
                 </div>
             </div>
 
-            <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/80 flex justify-end gap-3">
-                <button type="button" wire:click="closeForm" class="px-5 py-2.5 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Batal</button>
-                <button type="button" wire:click="save" class="px-5 py-2.5 bg-brand-blue text-white rounded-xl text-sm font-semibold hover:bg-brand-hover transition-colors shadow-md shadow-brand-blue/30">Simpan</button>
+            <div class="px-4 sm:px-6 py-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/80 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
+                <button type="button" wire:click="closeForm" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Batal</button>
+                <button type="button" wire:click="save" class="w-full sm:w-auto px-5 py-2.5 bg-brand-blue text-white rounded-xl text-sm font-semibold hover:bg-brand-hover transition-colors shadow-md shadow-brand-blue/30">Simpan</button>
             </div>
         </div>
     </div>
 
     <!-- Modal Konfirmasi Hapus -->
     <div id="deleteModal" class="modal-overlay fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 @if($showDelete) active @endif">
-        <div class="modal-content bg-white dark:bg-gray-800 w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center">
+        <div class="modal-content bg-white dark:bg-gray-800 w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl p-6 text-center">
             <div class="w-16 h-16 bg-red-100 dark:bg-red-900/30 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span class="material-symbols-outlined text-[32px]">warning</span>
             </div>

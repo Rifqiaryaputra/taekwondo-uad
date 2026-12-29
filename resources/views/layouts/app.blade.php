@@ -33,7 +33,7 @@
         }
     </script>
 </head>
-<body class="text-gray-800 dark:text-gray-200 flex min-h-screen font-sans transition-colors duration-300">
+<body class="text-gray-800 dark:text-gray-200 flex min-h-screen font-sans transition-colors duration-300 overflow-x-hidden">
 
     @isset($header)
         {{ $header }}
@@ -51,7 +51,7 @@
     @endif
     <x-sidebar :drawer="($mobile ?? 'drawer') === 'drawer'" />
 
-    <main class="w-full md:ml-[280px] pt-20 md:pt-8 min-h-screen pb-24 md:pb-12 transition-all duration-300">
+    <main class="w-full lg:ml-64 pt-20 lg:pt-8 min-h-screen pb-24 md:pb-8 lg:pb-12 transition-all duration-300">
         <div class="p-4 sm:p-5 md:p-6 max-w-[1280px] mx-auto space-y-6 md:space-y-8 w-full">
             {{ $slot }}
         </div>

@@ -56,7 +56,7 @@ class AnggotaDashboard extends Component
                 'nama' => $anggotaModel->nama_lengkap,
                 'id_anggota' => $anggotaModel->id_anggota,
                 'no_bpjs' => $anggotaModel->no_bpjs ?? '-',
-                'foto' => $anggotaModel->foto_dobok,
+                'foto' => $anggotaModel->foto_url,
                 'qr_url' => route('qr-code.show', $anggotaModel),
                 'inisial' => strtoupper(mb_substr($anggotaModel->nama_lengkap, 0, 1)),
                 'status' => $anggotaModel->status_anggota,

@@ -3,9 +3,23 @@
     'type' => 'drawer',
 ])
 
-<div class="md:hidden fixed top-0 left-0 right-0 bg-white/85 dark:bg-gray-800/85 backdrop-blur-lg border-b border-gray-100 dark:border-gray-700 z-40 px-5 py-3 flex items-center justify-between shadow-sm transition-colors duration-300">
+@php
+    $sidebarLogo = \App\Models\PengaturanProfil::instance()->logoUnitUrl();
+@endphp
+
+<div class="lg:hidden fixed top-0 left-0 right-0 bg-white/85 dark:bg-gray-800/85 backdrop-blur-lg border-b border-gray-100 dark:border-gray-700 z-40 px-5 py-3 flex items-center justify-between shadow-sm transition-colors duration-300">
     <div class="flex items-center gap-3">
-        <div class="w-9 h-9 bg-brand-blue text-white rounded-xl flex items-center justify-center font-heading font-bold text-sm shadow-md">UT</div>
+        @if ($sidebarLogo)
+            <img
+                src="{{ $sidebarLogo }}"
+                alt="Logo UKM Taekwondo"
+                class="w-9 h-9 object-contain shrink-0"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            >
+            <div style="display:none" class="w-9 h-9 bg-brand-blue text-white rounded-xl items-center justify-center font-heading font-bold text-sm shadow-md">UT</div>
+        @else
+            <div class="w-9 h-9 bg-brand-blue text-white rounded-xl flex items-center justify-center font-heading font-bold text-sm shadow-md">UT</div>
+        @endif
         <div>
             <h1 class="font-heading font-bold text-gray-900 dark:text-white text-sm leading-tight">{{ $title }}</h1>
             <p class="text-[10px] text-gray-500 dark:text-gray-400 font-medium">UKM Taekwondo</p>

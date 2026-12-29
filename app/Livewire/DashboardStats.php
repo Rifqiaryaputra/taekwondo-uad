@@ -102,7 +102,7 @@ class DashboardStats extends Component
                 'nama' => $anggota->nama_lengkap,
                 'nim' => $anggota->nim,
                 'inisial' => strtoupper(mb_substr($anggota->nama_lengkap, 0, 1)),
-                'foto' => $anggota->foto_dobok,
+                'foto' => $anggota->foto_url,
                 $status === Absensi::STATUS_ALFA ? 'alfa' : 'kehadiran' => $row->total,
             ];
         }

@@ -7,7 +7,7 @@
                 <div class="shrink-0 flex flex-col items-center">
                     <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-brand-light dark:border-brand-blue/30 shadow-md overflow-hidden bg-brand-blue/10 dark:bg-gray-700 relative z-10 flex items-center justify-center transition-colors">
                         @if ($anggota['foto'])
-                            <img src="{{ asset($anggota['foto']) }}" alt="Foto {{ $anggota['nama'] }}" class="w-full h-full object-cover">
+                            <img src="{{ $anggota['foto'] }}" alt="Foto {{ $anggota['nama'] }}" class="w-full h-full object-cover">
                         @else
                             <span class="font-heading font-extrabold text-4xl text-brand-blue dark:text-brand-light">{{ $anggota['inisial'] }}</span>
                         @endif

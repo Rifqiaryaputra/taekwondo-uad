@@ -105,6 +105,28 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94A3B8;
         }
+
+        /* Bottom sheet Menu Lainnya Sekretaris */
+        #sekretaris-more-sheet {
+            pointer-events: none;
+        }
+        #sekretaris-more-sheet.is-open {
+            pointer-events: auto;
+        }
+        #sekretaris-more-backdrop {
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        #sekretaris-more-panel {
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #sekretaris-more-sheet.is-open #sekretaris-more-backdrop {
+            opacity: 1;
+        }
+        #sekretaris-more-sheet.is-open #sekretaris-more-panel {
+            transform: translateY(0);
+        }
         select {
             appearance: none;
             -webkit-appearance: none;
@@ -231,10 +253,10 @@
 </head>
 <body class="bg-page text-gray-900 antialiased overflow-x-hidden">
 
-    <aside id="sidebar" class="hidden lg:flex fixed top-0 left-0 z-50 h-screen w-[280px] bg-white shadow-soft flex-col justify-between">
+    <aside id="sidebar" class="hidden lg:flex fixed top-0 left-0 z-50 h-screen w-64 bg-white shadow-soft flex-col justify-between">
         <div>
             <!-- Logo & Brand Header -->
-            <div class="px-6 pt-7 pb-6 flex items-center gap-3.5">
+            <div class="px-4 pt-7 pb-6 flex items-center gap-3.5">
                 <!-- Logo UKM Taekwondo UAD (File PNG + Fallback SVG) -->
                 <div class="w-12 h-12 shrink-0 flex items-center justify-center relative">
                     @if ($sidebarLogo)
@@ -279,16 +301,16 @@
             <nav class="px-4 space-y-1.5 mt-2">
                 @foreach ($menuItems as $item)
                     @if ($item['active'])
-                        <a href="{{ $item['href'] }}" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200 bg-brand-blue text-white shadow-colored">
+                        <a href="{{ $item['href'] }}" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200 bg-brand-blue text-white shadow-colored">
                             <div class="flex items-center gap-3.5">
-                                <span class="material-symbols-outlined text-[21px]">{{ $item['icon'] }}</span>
+                                <span class="material-symbols-outlined text-[20px]">{{ $item['icon'] }}</span>
                                 <span>{{ $item['label'] }}</span>
                             </div>
                         </a>
                     @else
-                        <a href="{{ $item['href'] }}" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200 text-gray-500 hover:bg-brand-light hover:text-brand-blue">
+                        <a href="{{ $item['href'] }}" class="nav-btn w-full flex items-center justify-between gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-left transition-all duration-200 text-gray-500 hover:bg-brand-light hover:text-brand-blue">
                             <div class="flex items-center gap-3.5">
-                                <span class="material-symbols-outlined text-[21px]">{{ $item['icon'] }}</span>
+                                <span class="material-symbols-outlined text-[20px]">{{ $item['icon'] }}</span>
                                 <span>{{ $item['label'] }}</span>
                             </div>
                         </a>
@@ -299,12 +321,12 @@
 
         <!-- Footer Sidebar: Dark Mode & Logout -->
         <div class="px-4 py-5 border-t border-gray-100 space-y-1.5">
-            <button onclick="toggleDarkMode()" id="btn-darkmode" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-semibold text-gray-500 hover:bg-brand-light hover:text-brand-blue transition-all duration-200">
-                <span id="darkmode-icon" class="material-symbols-outlined text-[21px]">dark_mode</span>
+            <button onclick="toggleDarkMode()" id="btn-darkmode" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-gray-500 hover:bg-brand-light hover:text-brand-blue transition-all duration-200">
+                <span id="darkmode-icon" class="material-symbols-outlined text-[20px]">dark_mode</span>
                 <span id="darkmode-label">Dark Mode</span>
             </button>
-            <button type="button" onclick="document.getElementById('logout-form').submit()" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-semibold text-status-alfaText hover:bg-status-alfaBg transition-all duration-200">
-                <span class="material-symbols-outlined text-[21px]">logout</span>
+            <button type="button" onclick="document.getElementById('logout-form').submit()" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold text-status-alfaText hover:bg-status-alfaBg transition-all duration-200">
+                <span class="material-symbols-outlined text-[20px]">logout</span>
                 <span>Logout</span>
             </button>
             <form id="logout-form" method="POST" action="{{ route('logout') }}" class="hidden">
@@ -343,49 +365,82 @@
     </header>
 
     <!-- ==================== KONTEN UTAMA ==================== -->
-    <main class="lg:ml-[280px] min-h-screen pb-24 lg:pb-10">
+    <main class="lg:ml-64 min-h-screen pb-24 md:pb-8">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-6 lg:py-8">
             @yield('content')
         </div>
     </main>
 
     <!-- ==================== MOBILE & TABLET BOTTOM NAVIGATION BAR ==================== -->
+    @php
+        $moreActive = request()->routeIs('sekretaris.generator-surat')
+            || request()->routeIs('sekretaris.settings.*')
+            || (request()->routeIs('sekretaris.index') && $pageParam === 'arsip');
+    @endphp
     <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-gray-100 shadow-soft px-2 py-1.5">
-        <div class="max-w-lg mx-auto grid grid-cols-7 gap-0.5">
+        <div class="max-w-lg mx-auto grid grid-cols-5 gap-1">
             @php
-                $bottomActive = 'relative flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] font-bold transition bg-brand-light text-brand-blue';
-                $bottomIdle = 'relative flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] font-bold transition text-gray-400 hover:text-brand-blue';
+                $bottomActive = 'relative flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition bg-brand-light text-brand-blue';
+                $bottomIdle = 'relative flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition text-gray-400 hover:text-brand-blue';
+                $moreActiveClass = 'relative flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition ' . ($moreActive ? 'bg-brand-light text-brand-blue' : 'text-gray-400 hover:text-brand-blue');
             @endphp
             <a href="{{ route('sekretaris.index') }}" class="bottom-nav-btn {{ request()->routeIs('sekretaris.index') && blank($pageParam) ? $bottomActive : $bottomIdle }}">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">dashboard</span>
+                <span class="material-symbols-outlined text-[21px] mb-0.5">grid_view</span>
                 <span>Beranda</span>
             </a>
             <a href="{{ route('sekretaris.index', ['page' => 'surat-masuk']) }}" class="bottom-nav-btn {{ request()->routeIs('sekretaris.index') && $pageParam === 'surat-masuk' ? $bottomActive : $bottomIdle }}">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">move_to_inbox</span>
+                <span class="material-symbols-outlined text-[21px] mb-0.5">move_to_inbox</span>
                 <span>Masuk</span>
             </a>
             <a href="{{ route('sekretaris.index', ['page' => 'surat-keluar']) }}" class="bottom-nav-btn {{ request()->routeIs('sekretaris.index') && $pageParam === 'surat-keluar' ? $bottomActive : $bottomIdle }}">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">outbox</span>
+                <span class="material-symbols-outlined text-[21px] mb-0.5">outbox</span>
                 <span>Keluar</span>
             </a>
-            <a href="{{ route('sekretaris.index', ['page' => 'arsip']) }}" class="bottom-nav-btn {{ request()->routeIs('sekretaris.index') && $pageParam === 'arsip' ? $bottomActive : $bottomIdle }}">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">folder_managed</span>
-                <span>Arsip</span>
-            </a>
-            <a href="{{ route('sekretaris.generator-surat') }}" class="bottom-nav-btn {{ request()->routeIs('sekretaris.generator-surat') ? $bottomActive : $bottomIdle }}">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">edit_document</span>
-                <span class="text-center leading-tight">Surat</span>
-            </a>
             <a href="{{ route('sekretaris.anggota.index') }}" class="bottom-nav-btn {{ request()->routeIs('sekretaris.anggota.*') ? $bottomActive : $bottomIdle }}">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">groups</span>
-                <span class="text-center leading-tight">Anggota</span>
+                <span class="material-symbols-outlined text-[21px] mb-0.5">groups</span>
+                <span>Anggota</span>
             </a>
-            <a href="{{ route('sekretaris.settings.index') }}" class="bottom-nav-btn {{ request()->routeIs('sekretaris.settings.*') ? $bottomActive : $bottomIdle }}">
-                <span class="material-symbols-outlined text-[19px] mb-0.5">settings</span>
-                <span class="text-center leading-tight">Pengaturan</span>
-            </a>
+            <button type="button" id="bottomNavMoreBtn" onclick="toggleSekretarisMoreSheet()" aria-expanded="false" aria-controls="sekretaris-more-sheet" class="bottom-nav-btn {{ $moreActiveClass }}">
+                <span class="material-symbols-outlined text-[21px] mb-0.5">apps</span>
+                <span>Lainnya</span>
+            </button>
         </div>
     </nav>
+
+    <!-- ==================== BOTTOM SHEET MENU LAINNYA ==================== -->
+    <div id="sekretaris-more-sheet" class="lg:hidden fixed inset-0 z-40" aria-hidden="true">
+        <div id="sekretaris-more-backdrop" onclick="closeSekretarisMoreSheet()" class="absolute inset-0 bg-gray-900/50 backdrop-blur-sm"></div>
+        <div id="sekretaris-more-panel" class="absolute bottom-0 left-0 right-0 mx-auto max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl bg-white text-gray-900 border-t border-gray-100 shadow-2xl px-4 pt-3 pb-6">
+            <div class="w-10 h-1.5 rounded-full bg-gray-100 mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Navigasi</p>
+                    <h2 class="font-heading font-bold text-lg">Menu Lainnya</h2>
+                </div>
+                <button type="button" onclick="closeSekretarisMoreSheet()" class="p-2 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors" aria-label="Tutup menu lainnya">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+            @php
+                $moreItemActive = 'flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold bg-brand-light text-brand-blue transition-colors';
+                $moreItemIdle = 'flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-gray-600 hover:bg-brand-light hover:text-brand-blue transition-colors';
+            @endphp
+            <div class="space-y-1.5">
+                <a href="{{ route('sekretaris.index', ['page' => 'arsip']) }}" onclick="closeSekretarisMoreSheet()" class="{{ request()->routeIs('sekretaris.index') && $pageParam === 'arsip' ? $moreItemActive : $moreItemIdle }}">
+                    <span class="material-symbols-outlined text-[21px]">folder_managed</span>
+                    <span>Notulensi & Arsip</span>
+                </a>
+                <a href="{{ route('sekretaris.generator-surat') }}" onclick="closeSekretarisMoreSheet()" class="{{ request()->routeIs('sekretaris.generator-surat') ? $moreItemActive : $moreItemIdle }}">
+                    <span class="material-symbols-outlined text-[21px]">edit_document</span>
+                    <span>Generator Surat</span>
+                </a>
+                <a href="{{ route('sekretaris.settings.index') }}" onclick="closeSekretarisMoreSheet()" class="{{ request()->routeIs('sekretaris.settings.*') ? $moreItemActive : $moreItemIdle }}">
+                    <span class="material-symbols-outlined text-[21px]">settings</span>
+                    <span>Pengaturan</span>
+                </a>
+            </div>
+        </div>
+    </div>
 
     <!-- Toast Container -->
     <div id="toast-container" class="fixed top-20 md:top-5 right-5 z-[100] flex flex-col gap-3"></div>
@@ -402,6 +457,107 @@
     </div>
 
     <script>
+        let sekretarisMoreSheetPreviousOverflow = '';
+
+        window.openSekretarisMoreSheet = function () {
+            const sheet = document.getElementById('sekretaris-more-sheet');
+            if (!sheet) return;
+            sheet.classList.add('is-open');
+            sheet.setAttribute('aria-hidden', 'false');
+            const trigger = document.getElementById('bottomNavMoreBtn');
+            if (trigger) trigger.setAttribute('aria-expanded', 'true');
+            if (sekretarisMoreSheetPreviousOverflow === '') {
+                sekretarisMoreSheetPreviousOverflow = document.body.style.overflow || '';
+            }
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeSekretarisMoreSheet = function () {
+            const sheet = document.getElementById('sekretaris-more-sheet');
+            if (!sheet) return;
+            sheet.classList.remove('is-open');
+            sheet.setAttribute('aria-hidden', 'true');
+            const trigger = document.getElementById('bottomNavMoreBtn');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            if (!document.querySelector('.modal-overlay.active')) {
+                document.body.style.overflow = sekretarisMoreSheetPreviousOverflow || '';
+            }
+            sekretarisMoreSheetPreviousOverflow = '';
+        };
+
+        window.toggleSekretarisMoreSheet = function () {
+            const sheet = document.getElementById('sekretaris-more-sheet');
+            if (!sheet) return;
+            if (sheet.classList.contains('is-open')) {
+                window.closeSekretarisMoreSheet();
+            } else {
+                window.openSekretarisMoreSheet();
+            }
+        };
+
+        function initSekretarisMoreSheetSwipe() {
+            const sheet = document.getElementById('sekretaris-more-sheet');
+            const panel = document.getElementById('sekretaris-more-panel');
+            if (!sheet || !panel || panel.dataset.swipeBound === '1') return;
+            panel.dataset.swipeBound = '1';
+
+            let touchStartY = 0;
+            let lastDeltaY = 0;
+            let dragging = false;
+
+            panel.addEventListener('touchstart', (e) => {
+                if (!sheet.classList.contains('is-open') || e.touches.length !== 1) return;
+                touchStartY = e.touches[0].clientY;
+                lastDeltaY = 0;
+                dragging = true;
+                panel.style.transition = 'none';
+            }, { passive: true });
+
+            panel.addEventListener('touchmove', (e) => {
+                if (!dragging || e.touches.length !== 1) return;
+                const deltaY = e.touches[0].clientY - touchStartY;
+                lastDeltaY = deltaY;
+                if (deltaY > 0) {
+                    if (e.cancelable) e.preventDefault();
+                    panel.style.transform = `translateY(${deltaY}px)`;
+                } else {
+                    panel.style.transform = 'translateY(0px)';
+                }
+            }, { passive: false });
+
+            const finishSwipe = () => {
+                if (!dragging) return;
+                dragging = false;
+                panel.style.transition = '';
+                void panel.offsetHeight;
+                if (lastDeltaY > 80) {
+                    window.closeSekretarisMoreSheet();
+                    panel.style.transform = '';
+                } else {
+                    panel.style.transform = '';
+                }
+                lastDeltaY = 0;
+            };
+
+            panel.addEventListener('touchend', finishSwipe);
+            panel.addEventListener('touchcancel', finishSwipe);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initSekretarisMoreSheetSwipe);
+        } else {
+            initSekretarisMoreSheetSwipe();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const sheet = document.getElementById('sekretaris-more-sheet');
+                if (sheet && sheet.classList.contains('is-open')) {
+                    window.closeSekretarisMoreSheet();
+                }
+            }
+        });
+
         document.addEventListener('DOMContentLoaded', () => {
             const syncDarkModeLabels = () => {
                 const isDark = document.documentElement.classList.contains('dark');
