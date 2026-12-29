@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\IzinSakit;
 use App\Observers\IzinSakitObserver;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,8 +22,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (config('app.env') !== 'local') {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+        if (app()->environment('production')) {
+            URL::forceScheme('https');
         }
 
         IzinSakit::observe(IzinSakitObserver::class);
