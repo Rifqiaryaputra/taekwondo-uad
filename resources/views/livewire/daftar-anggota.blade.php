@@ -2,6 +2,8 @@
     @php
         $avatarColors = ['bg-brand-blue', 'bg-purple-500', 'bg-sky-500', 'bg-emerald-500', 'bg-rose-500', 'bg-amber-500'];
         $avatarColor = fn ($id) => $avatarColors[$id % count($avatarColors)];
+        $dokumenUrl = fn (?string $path) => filled($path) ? asset('storage/'.ltrim($path, '/')) : null;
+        $isImagePath = fn (?string $path) => filled($path) && in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png'], true);
     @endphp
 
     <!-- Data Card -->
@@ -103,7 +105,7 @@
             <table class="w-full text-left border-collapse min-w-[800px]">
                 <thead>
                     <tr class="bg-gray-50/80 dark:bg-gray-800/80 border-b border-gray-100 dark:border-dark-border">
-                        <th class="py-4 px-6 font-bold text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wider w-16">Foto</th>
+                        <th class="py-4 px-6 font-bold text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wider w-16 whitespace-nowrap">Foto</th>
                         <th class="py-4 px-6 font-bold text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wider">Biodata Anggota</th>
                         <th class="py-4 px-6 font-bold text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wider">NIM / ID</th>
                         <th class="py-4 px-6 font-bold text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wider">Fakultas & Prodi</th>
@@ -113,14 +115,16 @@
                 <tbody class="divide-y divide-gray-50 dark:divide-dark-border">
                     @forelse ($members as $member)
                         <tr wire:key="member-{{ $member->id }}" class="hover:bg-brand-light/30 dark:hover:bg-gray-800/50 transition-colors group">
-                            <td class="py-4 px-6">
-                                @if ($member->foto_url)
-                                    <img src="{{ $member->foto_url }}" alt="Foto {{ $member->nama_lengkap }}" class="w-11 h-11 rounded-full object-cover shadow-md shrink-0">
-                                @else
-                                    <div class="w-11 h-11 rounded-full {{ $avatarColor($member->id) }} text-white flex items-center justify-center font-heading font-bold text-lg shadow-md">
-                                        {{ strtoupper(mb_substr($member->nama_lengkap, 0, 1)) }}
-                                    </div>
-                                @endif
+                            <td class="py-4 px-6 w-16 whitespace-nowrap">
+                                <div class="w-10 h-10 shrink-0 rounded-full overflow-hidden aspect-square shadow-md">
+                                    @if ($member->foto_url)
+                                        <img src="{{ $member->foto_url }}" alt="Foto {{ $member->nama_lengkap }}" class="w-full h-full object-cover object-top">
+                                    @else
+                                        <div class="w-full h-full {{ $avatarColor($member->id) }} text-white flex items-center justify-center font-heading font-bold text-lg">
+                                            {{ strtoupper(mb_substr($member->nama_lengkap, 0, 1)) }}
+                                        </div>
+                                    @endif
+                                </div>
                             </td>
                             <td class="py-4 px-6">
                                 <div class="flex flex-col">
@@ -302,6 +306,120 @@
                         </div>
                     </div>
 
+                    @if ($canDokumen)
+                    <!-- Dokumen Pribadi: BPJSTK & KTM (khusus Sekretaris) -->
+                    <div class="space-y-4 mt-4 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-800/40 p-4">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-brand-blue dark:text-brand-light text-[20px]">folder_shared</span>
+                            <h3 class="text-sm font-bold text-gray-800 dark:text-white">Dokumen BPJSTK &amp; KTM</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <!-- File BPJSTK -->
+                            <div class="flex flex-col h-full space-y-2">
+                                <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">File BPJSTK</label>
+
+                                @if ($bpjstkLama)
+                                    <div class="flex flex-col h-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3">
+                                        <div class="w-full h-32 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center">
+                                            @if ($isImagePath($bpjstkLama))
+                                                <img src="{{ $dokumenUrl($bpjstkLama) }}" alt="Preview BPJSTK" class="w-full h-full object-cover">
+                                            @else
+                                                <iframe src="{{ $editingId ? route('sekretaris.anggota.dokumen.preview', ['anggota' => $editingId, 'jenis' => 'bpjstk']) : $dokumenUrl($bpjstkLama) }}" class="w-full h-full" title="Preview BPJSTK"></iframe>
+                                            @endif
+                                        </div>
+                                        <p class="truncate text-[11px] text-slate-500 mt-2" title="{{ basename($bpjstkLama) }}">{{ basename($bpjstkLama) }}</p>
+                                        <div class="mt-auto pt-3 flex items-center justify-end">
+                                            <button type="button" wire:click="hapusDokumen('bpjstk')" wire:confirm="Hapus file BPJSTK anggota ini?" class="inline-flex items-center justify-center gap-1 h-8 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium transition-colors">
+                                                <span class="material-symbols-outlined text-[15px]">delete</span>
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if ($bpjstkBerkas)
+                                    <div class="rounded-xl border border-green-200 dark:border-green-800 bg-green-50/60 dark:bg-green-900/20 p-2.5 flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            @if ($isImagePath($bpjstkBerkas->getClientOriginalName()))
+                                                <img src="{{ $bpjstkBerkas->temporaryUrl() }}" alt="Preview file baru" class="w-10 h-10 rounded-lg object-cover shrink-0">
+                                            @else
+                                                <span class="material-symbols-outlined text-red-500 text-[32px] shrink-0">picture_as_pdf</span>
+                                            @endif
+                                            <div class="min-w-0">
+                                                <p class="text-xs font-semibold text-gray-800 dark:text-white truncate">{{ $bpjstkBerkas->getClientOriginalName() }}</p>
+                                                <p class="text-[10px] font-medium text-green-600 dark:text-green-400">Siap diunggah saat disimpan</p>
+                                            </div>
+                                        </div>
+                                        <button type="button" wire:click="$set('bpjstkBerkas', null)" class="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 shrink-0" title="Batalkan file">
+                                            <span class="material-symbols-outlined text-[18px]">close</span>
+                                        </button>
+                                    </div>
+                                @endif
+
+                                <label class="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-xl border border-dashed border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-xs font-semibold text-brand-blue dark:text-brand-light cursor-pointer hover:bg-brand-light/40 dark:hover:bg-gray-700 transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                                    {{ $bpjstkLama ? 'Ganti File' : 'Upload File BPJSTK' }}
+                                    <input type="file" wire:model="bpjstkBerkas" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden">
+                                </label>
+                                <p class="text-[10px] text-gray-400 dark:text-gray-500">JPG, PNG, atau PDF. Maks 2MB.</p>
+                                @error('bpjstkBerkas') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                            </div>
+
+                            <!-- File KTM -->
+                            <div class="flex flex-col h-full space-y-2">
+                                <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">File KTM</label>
+
+                                @if ($ktmLama)
+                                    <div class="flex flex-col h-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3">
+                                        <div class="w-full h-32 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center">
+                                            @if ($isImagePath($ktmLama))
+                                                <img src="{{ $dokumenUrl($ktmLama) }}" alt="Preview KTM" class="w-full h-full object-cover">
+                                            @else
+                                                <iframe src="{{ $editingId ? route('sekretaris.anggota.dokumen.preview', ['anggota' => $editingId, 'jenis' => 'ktm']) : $dokumenUrl($ktmLama) }}" class="w-full h-full" title="Preview KTM"></iframe>
+                                            @endif
+                                        </div>
+                                        <p class="truncate text-[11px] text-slate-500 mt-2" title="{{ basename($ktmLama) }}">{{ basename($ktmLama) }}</p>
+                                        <div class="mt-auto pt-3 flex items-center justify-end">
+                                            <button type="button" wire:click="hapusDokumen('ktm')" wire:confirm="Hapus file KTM anggota ini?" class="inline-flex items-center justify-center gap-1 h-8 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium transition-colors">
+                                                <span class="material-symbols-outlined text-[15px]">delete</span>
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if ($ktmBerkas)
+                                    <div class="rounded-xl border border-green-200 dark:border-green-800 bg-green-50/60 dark:bg-green-900/20 p-2.5 flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            @if ($isImagePath($ktmBerkas->getClientOriginalName()))
+                                                <img src="{{ $ktmBerkas->temporaryUrl() }}" alt="Preview file baru" class="w-10 h-10 rounded-lg object-cover shrink-0">
+                                            @else
+                                                <span class="material-symbols-outlined text-red-500 text-[32px] shrink-0">picture_as_pdf</span>
+                                            @endif
+                                            <div class="min-w-0">
+                                                <p class="text-xs font-semibold text-gray-800 dark:text-white truncate">{{ $ktmBerkas->getClientOriginalName() }}</p>
+                                                <p class="text-[10px] font-medium text-green-600 dark:text-green-400">Siap diunggah saat disimpan</p>
+                                            </div>
+                                        </div>
+                                        <button type="button" wire:click="$set('ktmBerkas', null)" class="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 shrink-0" title="Batalkan file">
+                                            <span class="material-symbols-outlined text-[18px]">close</span>
+                                        </button>
+                                    </div>
+                                @endif
+
+                                <label class="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-xl border border-dashed border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-xs font-semibold text-brand-blue dark:text-brand-light cursor-pointer hover:bg-brand-light/40 dark:hover:bg-gray-700 transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                                    {{ $ktmLama ? 'Ganti File' : 'Upload File KTM' }}
+                                    <input type="file" wire:model="ktmBerkas" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" class="hidden">
+                                </label>
+                                <p class="text-[10px] text-gray-400 dark:text-gray-500">JPG, PNG, atau PDF. Maks 2MB.</p>
+                                @error('ktmBerkas') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+
                     <!-- Foto Berseragam Dobok -->
                     <div class="space-y-1.5 mt-4">
                         <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Foto Berseragam Dobok <span class="text-[11px] font-medium text-gray-400">(Rasio 3:4)</span></label>
@@ -423,68 +541,200 @@
     <!-- View Detail Modal -->
     @php $viewed = $this->viewingMember(); @endphp
     @if ($viewed)
-        <div id="viewMemberModal" class="modal-overlay fixed inset-0 overflow-y-auto bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-start justify-center p-3 sm:p-4 @if($showView) active @endif">
-            <div class="modal-content bg-white dark:bg-dark-card rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto flex flex-col relative my-4 sm:my-12">
-                <div class="bg-brand-blue h-32 relative">
-                    <button wire:click="closeView" class="absolute top-4 right-4 text-white/80 hover:text-white bg-black/20 hover:bg-black/40 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
-                        <span class="material-symbols-outlined text-[20px]">close</span>
-                    </button>
-                </div>
+        <div id="viewMemberModal"
+             x-data="{
+                previewDoc: { open: false, url: '', downloadUrl: '', title: '', isPdf: false },
+                openPreview(url, downloadUrl, title, isPdf) {
+                    this.previewDoc = { open: true, url, downloadUrl, title, isPdf };
+                },
+                closePreview() {
+                    this.previewDoc.open = false;
+                }
+             }"
+             x-on:keydown.escape.window="previewDoc.open && closePreview()"
+             class="modal-overlay fixed inset-0 overflow-y-auto bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-2 sm:p-4 @if($showView) active @endif">
+            <div class="modal-content w-full max-w-[95vw] sm:max-w-lg max-h-[88vh] flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-dark-card shadow-2xl relative">
+                <!-- Header Profil Kompak -->
+                <div class="flex-shrink-0 border-b border-slate-100 dark:border-dark-border px-4 sm:px-6 py-4 bg-white dark:bg-dark-card">
+                    <div class="flex items-start gap-3 sm:gap-4">
+                        <div class="flex flex-col items-center gap-2 shrink-0">
+                            @if ($viewed->foto_url)
+                                <img src="{{ $viewed->foto_url }}" alt="Foto {{ $viewed->nama_lengkap }}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover object-top ring-4 ring-slate-50 shadow-sm">
+                            @else
+                                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full {{ $avatarColor($viewed->id) }} ring-4 ring-slate-50 text-white flex items-center justify-center font-heading font-bold text-3xl sm:text-4xl shadow-sm">
+                                    {{ strtoupper(mb_substr($viewed->nama_lengkap, 0, 1)) }}
+                                </div>
+                            @endif
 
-                <div class="px-6 pb-8 relative -mt-16">
-                    @if ($viewed->foto_url)
-                        <img src="{{ $viewed->foto_url }}" alt="Foto {{ $viewed->nama_lengkap }}" class="w-28 h-28 mx-auto rounded-full object-cover border-[6px] border-white dark:border-dark-card shadow-md z-10 relative">
-                    @else
-                        <div class="w-28 h-28 mx-auto rounded-full {{ $avatarColor($viewed->id) }} border-[6px] border-white dark:border-dark-card text-white flex items-center justify-center font-heading font-bold text-5xl shadow-md z-10 relative">
-                            {{ strtoupper(mb_substr($viewed->nama_lengkap, 0, 1)) }}
+                            @if ($canDokumen && $viewed->foto_url)
+                                <a href="{{ route('sekretaris.anggota.foto.download', ['anggota' => $viewed]) }}" class="inline-flex items-center justify-center gap-1 h-8 px-3 text-xs rounded-lg font-medium bg-brand-light dark:bg-brand-blue/20 text-brand-blue dark:text-brand-light hover:bg-blue-100 dark:hover:bg-brand-blue/30 transition-colors whitespace-nowrap">
+                                    <span class="material-symbols-outlined text-[15px]">download</span>
+                                    Download Foto
+                                </a>
+                            @endif
                         </div>
-                    @endif
 
-                    <div class="text-center mt-4 mb-6">
-                        <h3 class="font-heading font-extrabold text-2xl text-gray-900 dark:text-white leading-tight">{{ $viewed->nama_lengkap }}</h3>
-                        <p class="text-sm font-medium text-brand-blue dark:text-brand-light mt-1.5">{{ $viewed->nim }} · {{ $viewed->id_anggota }}</p>
-                        @if ($viewed->status_anggota === \App\Models\Anggota::STATUS_AKTIF)
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold mt-2 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400">Aktif</span>
-                        @elseif ($viewed->status_anggota === \App\Models\Anggota::STATUS_ALUMNI)
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold mt-2 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">Alumni</span>
-                        @else
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold mt-2 bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400">Non-Aktif</span>
-                        @endif
-                    </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <h3 class="font-heading font-extrabold text-base sm:text-xl text-gray-900 dark:text-white leading-tight break-words">{{ $viewed->nama_lengkap }}</h3>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                        <p class="text-xs sm:text-sm font-medium text-brand-blue dark:text-brand-light break-words">{{ $viewed->nim }} · {{ $viewed->id_anggota }}</p>
+                                        @if ($viewed->status_anggota === \App\Models\Anggota::STATUS_AKTIF)
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400">Aktif</span>
+                                        @elseif ($viewed->status_anggota === \App\Models\Anggota::STATUS_ALUMNI)
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">Alumni</span>
+                                        @else
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400">Non-Aktif</span>
+                                        @endif
+                                    </div>
+                                </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-4 p-5 bg-gray-50 dark:bg-gray-800/80 rounded-xl border border-gray-100 dark:border-gray-700">
-                        <div class="sm:col-span-2">
-                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Fakultas / Prodi</p>
-                            <div class="text-sm leading-relaxed">
-                                <span class="block font-semibold text-gray-800 dark:text-white">{{ $viewed->fakultas?->nama_fakultas ?? '-' }}</span>
-                                <span class="block font-medium text-gray-500 dark:text-gray-400 mt-0.5">{{ $viewed->programStudi?->nama_prodi ?? '-' }}</span>
+                                <button wire:click="closeView" class="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" title="Tutup">
+                                    <span class="material-symbols-outlined text-[18px]">close</span>
+                                </button>
                             </div>
                         </div>
-                        <div>
-                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">No. WhatsApp</p>
-                            <p class="text-sm font-semibold text-gray-800 dark:text-white">{{ $viewed->no_whatsapp }}</p>
+                    </div>
+                </div>
+
+                <!-- Body Scrollable -->
+                <div class="overflow-y-auto px-4 pt-4 pb-4 sm:px-6 sm:pt-5 sm:pb-6 space-y-4">
+                    <!-- Data Anggota -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="col-span-2 p-3 rounded-xl border border-slate-100 bg-slate-50/60 dark:border-slate-700 dark:bg-slate-800/50 min-w-0">
+                            <p class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Fakultas / Prodi</p>
+                            <p class="text-xs sm:text-sm font-semibold text-gray-800 dark:text-white break-words">{{ $viewed->fakultas?->nama_fakultas ?? '-' }}</p>
+                            <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 break-words">{{ $viewed->programStudi?->nama_prodi ?? '-' }}</p>
                         </div>
-                        <div>
-                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Tgl Lahir / Gender</p>
-                            <p class="text-sm font-semibold text-gray-800 dark:text-white">{{ $viewed->tanggal_lahir?->format('d/m/Y') }} · {{ $viewed->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</p>
+                        <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/60 dark:border-slate-700 dark:bg-slate-800/50 min-w-0">
+                            <p class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">No. WhatsApp</p>
+                            <p class="text-xs sm:text-sm font-semibold text-gray-800 dark:text-white break-words">{{ $viewed->no_whatsapp }}</p>
                         </div>
-                        <div>
-                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">No. BPJS</p>
-                            <p class="text-sm font-semibold text-gray-800 dark:text-white">{{ $viewed->no_bpjs ?: '-' }}</p>
+                        <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/60 dark:border-slate-700 dark:bg-slate-800/50 min-w-0">
+                            <p class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Tgl Lahir / Gender</p>
+                            <p class="text-xs sm:text-sm font-semibold text-gray-800 dark:text-white break-words">{{ $viewed->tanggal_lahir?->format('d/m/Y') }} · {{ $viewed->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</p>
+                        </div>
+                        <div class="col-span-2 p-3 rounded-xl border border-slate-100 bg-slate-50/60 dark:border-slate-700 dark:bg-slate-800/50 min-w-0">
+                            <p class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">No. BPJS</p>
+                            <p class="text-xs sm:text-sm font-semibold text-gray-800 dark:text-white break-words">{{ $viewed->no_bpjs ?: '-' }}</p>
                         </div>
                     </div>
 
-                    <div class="mt-6 flex flex-col items-center justify-center">
-                        <p class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-3">QR Code Keanggotaan</p>
-                        <div class="p-2.5 bg-white border border-gray-100 dark:border-gray-700 rounded-2xl shadow-sm mb-3">
-                            <img src="{{ route('qr-code.show', $viewed) }}" alt="QR {{ $viewed->id_anggota }}" class="w-36 h-36 rounded-xl">
+                    @if ($canDokumen)
+                    <!-- Dokumen BPJSTK & KTM (khusus Sekretaris) -->
+                    <div class="space-y-2.5">
+                        <p class="text-[10px] sm:text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Dokumen BPJSTK &amp; KTM</p>
+
+                        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 items-stretch">
+                            <div class="flex flex-col h-full p-2.5 sm:p-3 rounded-xl border border-slate-100 bg-slate-50/60 dark:border-slate-700 dark:bg-slate-800/50 min-w-0">
+                                <p class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">File BPJSTK</p>
+                                @if ($viewed->bpjstk_path)
+                                    <button type="button"
+                                            x-on:click="openPreview('{{ route('sekretaris.anggota.dokumen.preview', ['anggota' => $viewed, 'jenis' => 'bpjstk']) }}', '{{ route('sekretaris.anggota.dokumen.download', ['anggota' => $viewed, 'jenis' => 'bpjstk']) }}', 'File BPJSTK', {{ $isImagePath($viewed->bpjstk_path) ? 'false' : 'true' }})"
+                                            class="group relative block w-full h-24 sm:h-28 rounded-lg overflow-hidden cursor-pointer bg-slate-100 border border-slate-200 mt-1.5 text-left"
+                                            title="Perbesar file BPJSTK">
+                                        @if ($isImagePath($viewed->bpjstk_path))
+                                            <img src="{{ $dokumenUrl($viewed->bpjstk_path) }}" alt="Preview BPJSTK" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+                                        @else
+                                            <div class="w-full h-full flex items-center justify-center bg-slate-100">
+                                                <span class="material-symbols-outlined text-red-500 text-[40px]">picture_as_pdf</span>
+                                            </div>
+                                        @endif
+                                        <span class="absolute top-1.5 right-1.5 rounded-md bg-slate-900/55 p-1 text-white backdrop-blur-sm">
+                                            <span class="material-symbols-outlined text-[14px] block">zoom_in</span>
+                                        </span>
+                                        <span class="absolute inset-0 bg-slate-900/35 opacity-0 group-hover:opacity-100 transition duration-200 flex items-center justify-center text-white text-[11px] font-semibold">Perbesar</span>
+                                    </button>
+                                    <p class="truncate text-[10px] sm:text-[11px] text-slate-500 mt-1.5" title="{{ basename($viewed->bpjstk_path) }}">{{ basename($viewed->bpjstk_path) }}</p>
+                                    <a href="{{ route('sekretaris.anggota.dokumen.download', ['anggota' => $viewed, 'jenis' => 'bpjstk']) }}" class="mt-2.5 w-full h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors">
+                                        <span class="material-symbols-outlined text-[15px]">download</span>
+                                        Download
+                                    </a>
+                                @else
+                                    <p class="text-xs font-medium text-gray-400 dark:text-gray-500 mt-2">Belum ada file.</p>
+                                @endif
+                            </div>
+
+                            <div class="flex flex-col h-full p-2.5 sm:p-3 rounded-xl border border-slate-100 bg-slate-50/60 dark:border-slate-700 dark:bg-slate-800/50 min-w-0">
+                                <p class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">File KTM</p>
+                                @if ($viewed->ktm_path)
+                                    <button type="button"
+                                            x-on:click="openPreview('{{ route('sekretaris.anggota.dokumen.preview', ['anggota' => $viewed, 'jenis' => 'ktm']) }}', '{{ route('sekretaris.anggota.dokumen.download', ['anggota' => $viewed, 'jenis' => 'ktm']) }}', 'File KTM', {{ $isImagePath($viewed->ktm_path) ? 'false' : 'true' }})"
+                                            class="group relative block w-full h-24 sm:h-28 rounded-lg overflow-hidden cursor-pointer bg-slate-100 border border-slate-200 mt-1.5 text-left"
+                                            title="Perbesar file KTM">
+                                        @if ($isImagePath($viewed->ktm_path))
+                                            <img src="{{ $dokumenUrl($viewed->ktm_path) }}" alt="Preview KTM" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+                                        @else
+                                            <div class="w-full h-full flex items-center justify-center bg-slate-100">
+                                                <span class="material-symbols-outlined text-red-500 text-[40px]">picture_as_pdf</span>
+                                            </div>
+                                        @endif
+                                        <span class="absolute top-1.5 right-1.5 rounded-md bg-slate-900/55 p-1 text-white backdrop-blur-sm">
+                                            <span class="material-symbols-outlined text-[14px] block">zoom_in</span>
+                                        </span>
+                                        <span class="absolute inset-0 bg-slate-900/35 opacity-0 group-hover:opacity-100 transition duration-200 flex items-center justify-center text-white text-[11px] font-semibold">Perbesar</span>
+                                    </button>
+                                    <p class="truncate text-[10px] sm:text-[11px] text-slate-500 mt-1.5" title="{{ basename($viewed->ktm_path) }}">{{ basename($viewed->ktm_path) }}</p>
+                                    <a href="{{ route('sekretaris.anggota.dokumen.download', ['anggota' => $viewed, 'jenis' => 'ktm']) }}" class="mt-2.5 w-full h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors">
+                                        <span class="material-symbols-outlined text-[15px]">download</span>
+                                        Download
+                                    </a>
+                                @else
+                                    <p class="text-xs font-medium text-gray-400 dark:text-gray-500 mt-2">Belum ada file.</p>
+                                @endif
+                            </div>
                         </div>
-                        <a href="{{ route('qr-code.download', $viewed) }}" class="flex items-center gap-1.5 px-4 py-2 bg-brand-light dark:bg-brand-blue/20 text-brand-blue dark:text-brand-light rounded-xl font-semibold text-xs hover:bg-blue-100 dark:hover:bg-brand-blue/30 transition-colors">
-                            <span class="material-symbols-outlined text-[18px]">download</span>
-                            Download QR
-                        </a>
+                    </div>
+                    @endif
+
+                    <!-- QR Code Keanggotaan Ringkas -->
+                    <div class="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-slate-200/70 bg-slate-50/50 dark:border-slate-700 dark:bg-slate-800/40">
+                        <img src="{{ route('qr-code.show', $viewed) }}" alt="QR {{ $viewed->id_anggota }}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-lg object-contain bg-white p-1 border border-slate-100 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">QR Code Keanggotaan</p>
+                            <a href="{{ route('qr-code.download', $viewed) }}" class="mt-2 inline-flex items-center justify-center gap-1 h-8 px-3 rounded-lg bg-brand-light dark:bg-brand-blue/20 text-brand-blue dark:text-brand-light text-[11px] sm:text-xs font-medium hover:bg-blue-100 dark:hover:bg-brand-blue/30 transition-colors">
+                                <span class="material-symbols-outlined text-[15px]">download</span>
+                                Download QR
+                            </a>
+                        </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Lightbox Preview Dokumen -->
+            <div class="fixed inset-0 z-[70] flex flex-col bg-slate-950/90 backdrop-blur-md"
+                 x-show="previewDoc.open"
+                 x-transition
+                 style="display: none;"
+                 role="dialog"
+                 aria-modal="true">
+                <div class="shrink-0 flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-b border-white/10 bg-slate-950/50">
+                    <div class="min-w-0">
+                        <p class="text-sm sm:text-base font-semibold text-white truncate" x-text="previewDoc.title"></p>
+                        <p class="text-[11px] text-white/60 truncate">{{ $viewed->nama_lengkap }}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a :href="previewDoc.downloadUrl" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition">
+                            <span class="material-symbols-outlined text-[16px]">download</span>
+                            Download
+                        </a>
+                        <button type="button" x-on:click="closePreview()" class="h-9 w-9 shrink-0 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center transition" title="Tutup (X)" aria-label="Tutup (X)">
+                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 min-h-0 flex items-center justify-center p-4 sm:p-8" x-on:click.self="closePreview()">
+                    <template x-if="previewDoc.open && !previewDoc.isPdf">
+                        <img :src="previewDoc.url" :alt="previewDoc.title" class="max-h-full max-w-full object-contain rounded-xl shadow-2xl select-none">
+                    </template>
+                    <template x-if="previewDoc.open && previewDoc.isPdf">
+                        <iframe :src="previewDoc.url" class="w-full max-w-4xl h-full rounded-xl bg-white shadow-2xl" title="Preview Dokumen"></iframe>
+                    </template>
+                </div>
+
+                <p class="hidden sm:block shrink-0 pb-3 text-center text-[11px] text-white/40">Klik area kosong atau tekan Esc untuk menutup</p>
             </div>
         </div>
     @endif

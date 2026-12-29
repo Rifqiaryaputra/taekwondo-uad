@@ -421,13 +421,16 @@
             <h3 class="font-poppins font-bold text-xs uppercase tracking-wider text-gray-700 dark:text-slate-200">Pilih Jenis Surat</h3>
           </div>
 
-          <!-- 3 Tab Jenis Surat -->
-          <div class="grid grid-cols-3 gap-2">
+          <!-- 4 Tab Jenis Surat -->
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <button type="button" data-letter-type="kejuaraan" class="letter-type-btn rounded-2xl px-2.5 py-2.5 text-center text-xs font-bold transition-all duration-200 bg-brand-blue text-white shadow-colored">
               Undangan Kejuaraan
             </button>
             <button type="button" data-letter-type="makrab" class="letter-type-btn ui-pill-inactive rounded-2xl px-2.5 py-2.5 text-center text-xs font-semibold transition-all duration-200 bg-page text-gray-600 hover:bg-brand-light hover:text-brand-blue">
               Undangan Makrab
+            </button>
+            <button type="button" data-letter-type="kongres" class="letter-type-btn ui-pill-inactive rounded-2xl px-2.5 py-2.5 text-center text-xs font-semibold transition-all duration-200 bg-page text-gray-600 hover:bg-brand-light hover:text-brand-blue">
+              Undangan Kongres
             </button>
             <button type="button" data-letter-type="aktif" class="letter-type-btn ui-pill-inactive rounded-2xl px-2.5 py-2.5 text-center text-xs font-semibold transition-all duration-200 bg-page text-gray-600 hover:bg-brand-light hover:text-brand-blue">
               Surat Aktif
@@ -450,9 +453,9 @@
             </div>
           </div>
 
-          <!-- Opsi Penerima Khusus Undangan Makrab & Ghasuku -->
+          <!-- Opsi Penerima Khusus Undangan Makrab, Ghasuku & Kongres -->
           <div id="makrab-recipient-box" class="ui-surface-soft hidden space-y-3 rounded-2xl border border-gray-100 bg-page/80 p-3.5">
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-400">Ditujukan Kepada (Makrab &amp; Ghasuku)</label>
+            <label id="makrab-recipient-label" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400">Ditujukan Kepada (Makrab &amp; Ghasuku)</label>
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
               <button type="button" data-makrab-recipient="gatot" class="makrab-recipient-btn rounded-full px-3 py-2 text-center text-xs font-bold transition-all bg-brand-blue text-white shadow-colored">
                 Pak Gatot
@@ -468,6 +471,9 @@
               </button>
               <button type="button" data-makrab-recipient="belvi" class="makrab-recipient-btn ui-pill-inactive rounded-full px-3 py-2 text-center text-xs font-semibold transition-all bg-white text-gray-600 border border-gray-200 hover:border-brand-blue hover:text-brand-blue">
                 Sabeum Belvi
+              </button>
+              <button type="button" data-makrab-recipient="fajri" class="makrab-recipient-btn ui-pill-inactive rounded-full px-3 py-2 text-center text-xs font-semibold transition-all bg-white text-gray-600 border border-gray-200 hover:border-brand-blue hover:text-brand-blue">
+                Pak Fajri
               </button>
               <button type="button" data-makrab-recipient="senior" class="makrab-recipient-btn ui-pill-inactive rounded-full px-3 py-2 text-center text-xs font-semibold transition-all bg-white text-gray-600 border border-gray-200 hover:border-brand-blue hover:text-brand-blue">
                 Senior
@@ -626,7 +632,7 @@
             <span class="w-7 h-7 rounded-xl bg-status-sakitBg dark:bg-yellow-500/20 text-status-sakitText dark:text-yellow-400 flex items-center justify-center shrink-0">
               <span class="material-symbols-outlined text-[16px]">groups</span>
             </span>
-            <h3 class="font-poppins font-bold text-xs uppercase tracking-wider text-gray-700 dark:text-slate-200">Detail Undangan Makrab &amp; Ghasuku</h3>
+            <h3 id="makrab-form-title" class="font-poppins font-bold text-xs uppercase tracking-wider text-gray-700 dark:text-slate-200">Detail Undangan Makrab &amp; Ghasuku</h3>
           </div>
 
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1180,8 +1186,8 @@
 
                 <div class="mt-4 text-[14.5px] font-bold leading-[1.4]">
                   <div id="mk-tujuan-preset">
-                    <div id="mk-tujuan-line1">Yth. Wakil Rektor Bidang Kemahasiswaan dan Alumni</div>
-                    <div id="mk-tujuan-line2">Dr. Gatot Sugiharto, S.H., M.H.</div>
+                    <div id="mk-tujuan-line1" contenteditable="true" spellcheck="false" class="outline-none focus:bg-brand-light">Yth. Wakil Rektor Bidang Kemahasiswaan dan Alumni</div>
+                    <div id="mk-tujuan-line2" contenteditable="true" spellcheck="false" class="outline-none focus:bg-brand-light">Dr. Gatot Sugiharto, S.H., M.H.</div>
                   </div>
                   <div id="mk-tujuan-senior" class="hidden">
                     <div>Yth.</div>
@@ -1629,6 +1635,16 @@
           closingPhrase: 'kerjasama Sabeum',
           isSenior: false,
         },
+        fajri: {
+          label: 'Pak Fajri',
+          defaultNomor: '272/E/HUMED/TKD/XII/2026',
+          line1: 'Yth. Kepala Biro Kemahasiswaan dan Alumni',
+          line2: 'Dr. Choirul Fajri, S.I.Kom., M.A.',
+          calloutBold: 'Bapak untuk dapat hadir',
+          calloutSuffix: ' dalam kegiatan tersebut.',
+          closingPhrase: 'kerjasama Bapak',
+          isSenior: false,
+        },
         senior: {
           label: 'Senior',
           defaultNomor: '096/E/SEKRE/TKD/XI/2026',
@@ -1681,14 +1697,54 @@
       const DEFAULT_NOMOR_BY_TYPE = {
         kejuaraan: DEFAULT_DATA.nomor,
         makrab: DEFAULT_DATA.nomor,
+        kongres: '272/E/HUMED/TKD/XII/2026',
         aktif: '270/C/SEKRE/TKD/XII/2026',
       };
+
+      // Data bawaan khusus Undangan Kongres (memakai field & tata letak yang sama dengan Makrab)
+      const KONGRES_DEFAULTS = {
+        nomor: '272/E/HUMED/TKD/XII/2026',
+        tglHijri: '27 Jumadil Akhir 1448 H',
+        tglMasehi: '07 Desember 2026 M',
+        makrabLamp: '1 Lembar',
+        makrabPerihal: 'Undangan Kongres UKM Taekwondo',
+        makrabAcara: 'Kongres Pengurus UKM Tae Kwon Do 2026',
+        makrabHariTgl: 'Minggu 13 Desember 2026',
+        makrabWaktu: '08.00 WIB s.d selesai',
+        makrabTempat: 'Ruang kelas 4.1.5.70 dan 4.1.5.71 Kampus 4 UAD',
+      };
+
+      const INVITATION_FIELD_KEYS = Object.keys(KONGRES_DEFAULTS);
+
+      const pickInvitationFields = (source) => {
+        const result = {};
+        INVITATION_FIELD_KEYS.forEach((key) => {
+          result[key] = source[key];
+        });
+        return result;
+      };
+
+      const INVITATION_DATA = {
+        makrab: pickInvitationFields(DEFAULT_DATA),
+        kongres: { ...KONGRES_DEFAULTS },
+      };
+
+      const isInvitationType = (type) => type === 'makrab' || type === 'kongres';
 
       const state = { ...DEFAULT_DATA };
       const editedKeys = new Set();
       let activeLetterType = 'kejuaraan';
       let activeRecipient = 'danang';
       let activeMakrabRecipient = 'gatot';
+      const recipientByType = {
+        makrab: 'gatot',
+        kongres: 'fajri',
+      };
+      const kejuaraanHeader = {
+        nomor: DEFAULT_DATA.nomor,
+        tglHijri: DEFAULT_DATA.tglHijri,
+        tglMasehi: DEFAULT_DATA.tglMasehi,
+      };
       let showMakrabLampiran = false;
       let lampiranSource = 'template';
       let excelRowsCache = null;
@@ -1709,6 +1765,117 @@
       const ttd3FormCard = document.getElementById('ttd3-form-card');
       const rundownTbody = document.getElementById('makrab-rundown-tbody');
       const defaultRundownHtml = rundownTbody ? rundownTbody.innerHTML : '';
+      const lampiranTitleEl = document.getElementById('makrab-lampiran-title');
+      const defaultLampiranTitleHtml = lampiranTitleEl ? lampiranTitleEl.innerHTML : '';
+
+      const KONGRES_RUNDOWN_HTML = `
+        <tr>
+          <td rowspan="8" class="border border-black px-2 py-1.5 text-center align-middle">19 Desember 2026</td>
+          <td class="border border-black px-2 py-1 text-center">08.00-08.30</td>
+          <td class="border border-black px-2 py-1">Registrasi peserta</td>
+        </tr>
+        <tr>
+          <td class="border border-black px-2 py-1 text-center">08.30-09.00</td>
+          <td class="border border-black px-2 py-1">Pembukaan Kongres</td>
+        </tr>
+        <tr>
+          <td class="border border-black px-2 py-1 text-center">09.00-09.30</td>
+          <td class="border border-black px-2 py-1">Sambutan dan arahan pembina</td>
+        </tr>
+        <tr>
+          <td class="border border-black px-2 py-1 text-center">09.30-12.00</td>
+          <td class="border border-black px-2 py-1">Sidang pleno I</td>
+        </tr>
+        <tr>
+          <td class="border border-black px-2 py-1 text-center">12.00-13.00</td>
+          <td class="border border-black px-2 py-1">Ishoma</td>
+        </tr>
+        <tr>
+          <td class="border border-black px-2 py-1 text-center">13.00-15.30</td>
+          <td class="border border-black px-2 py-1">Sidang pleno II dan pembahasan program kerja</td>
+        </tr>
+        <tr>
+          <td class="border border-black px-2 py-1 text-center">15.30-16.30</td>
+          <td class="border border-black px-2 py-1">Pemilihan ketua UKM</td>
+        </tr>
+        <tr>
+          <td class="border border-black px-2 py-1 text-center">16.30-17.00</td>
+          <td class="border border-black px-2 py-1">Penutupan</td>
+        </tr>
+      `;
+
+      const KONGRES_LAMPIRAN_TITLE_HTML = `SUSUNAN KEGIATAN<br />
+                  KONGRES MAHASISWA / MUSYAWARAH BESAR<br />
+                  UKM TAE KWON DO UNIVERSITAS AHMAD DAHLAN 2026`;
+
+      const LAMPIRAN_TITLE_BY_TYPE = {
+        makrab: defaultLampiranTitleHtml,
+        kongres: KONGRES_LAMPIRAN_TITLE_HTML,
+      };
+
+      const RUNDOWN_HTML_BY_TYPE = {
+        makrab: defaultRundownHtml,
+        kongres: KONGRES_RUNDOWN_HTML,
+      };
+
+      const recipientLineOverrides = {
+        makrab: {},
+        kongres: {},
+      };
+
+      function getResolvedMakrabPreset(recipientKey, letterType = activeLetterType) {
+        const preset = MAKRAB_RECIPIENTS[recipientKey];
+        if (!preset) return null;
+        const overrides = (recipientLineOverrides[letterType] && recipientLineOverrides[letterType][recipientKey]) || {};
+        return {
+          ...preset,
+          line1: overrides.line1 !== undefined ? overrides.line1 : preset.line1,
+          line2: overrides.line2 !== undefined ? overrides.line2 : preset.line2,
+        };
+      }
+
+      function refreshEditableHighlight(key) {
+        document.querySelectorAll(`[data-preview="${key}"].editable-field`).forEach((el) => {
+          if (editedKeys.has(key)) {
+            el.classList.remove('sample-highlight');
+          } else {
+            el.classList.add('sample-highlight');
+          }
+        });
+      }
+
+      function saveInvitationSnapshot(type) {
+        if (!isInvitationType(type)) return;
+        const snapshot = {};
+        INVITATION_FIELD_KEYS.forEach((key) => {
+          snapshot[key] = state[key];
+        });
+        INVITATION_DATA[type] = snapshot;
+        if (lampiranTitleEl) LAMPIRAN_TITLE_BY_TYPE[type] = lampiranTitleEl.innerHTML;
+        if (rundownTbody) RUNDOWN_HTML_BY_TYPE[type] = rundownTbody.innerHTML;
+      }
+
+      function loadInvitationSnapshot(type) {
+        if (!isInvitationType(type)) return;
+        const snapshot = INVITATION_DATA[type] || {};
+        const defaults = type === 'kongres' ? KONGRES_DEFAULTS : DEFAULT_DATA;
+        INVITATION_FIELD_KEYS.forEach((key) => {
+          const value = snapshot[key] !== undefined ? snapshot[key] : defaults[key];
+          updateField(key, value, null, false);
+          if (value !== defaults[key]) {
+            editedKeys.add(key);
+          } else {
+            editedKeys.delete(key);
+          }
+          refreshEditableHighlight(key);
+        });
+        if (lampiranTitleEl) {
+          lampiranTitleEl.innerHTML = LAMPIRAN_TITLE_BY_TYPE[type] || '';
+        }
+        if (rundownTbody && !excelRowsCache) {
+          rundownTbody.innerHTML = RUNDOWN_HTML_BY_TYPE[type] || defaultRundownHtml;
+        }
+      }
 
       const toast = document.getElementById('toast');
       const toastMsg = document.getElementById('toast-message');
@@ -1727,12 +1894,40 @@
       }
 
       // Ganti Jenis Surat
-      function setLetterType(type) {
+      function setLetterType(type, skipInvitationSave = false) {
+        const prevType = activeLetterType;
+        if (prevType === 'kejuaraan' && prevType !== type) {
+          Object.keys(kejuaraanHeader).forEach((key) => {
+            kejuaraanHeader[key] = state[key];
+          });
+        }
+        if (!skipInvitationSave && prevType !== type && isInvitationType(prevType)) {
+          saveInvitationSnapshot(prevType);
+        }
         activeLetterType = type;
+
+        const isInvitation = isInvitationType(type);
 
         const defaultNomor = DEFAULT_NOMOR_BY_TYPE[type];
         if (defaultNomor && !editedKeys.has('nomor')) {
           updateField('nomor', defaultNomor, null, false);
+        }
+
+        if (prevType !== type && type === 'kejuaraan') {
+          Object.keys(kejuaraanHeader).forEach((key) => {
+            updateField(key, kejuaraanHeader[key], null, false);
+            const isDefault = kejuaraanHeader[key] === DEFAULT_DATA[key];
+            if (isDefault) {
+              editedKeys.delete(key);
+            } else {
+              editedKeys.add(key);
+            }
+            refreshEditableHighlight(key);
+          });
+        }
+
+        if (prevType !== type && isInvitation) {
+          loadInvitationSnapshot(type);
         }
 
         document.querySelectorAll('.letter-type-btn').forEach((btn) => {
@@ -1743,16 +1938,28 @@
         });
 
         document.getElementById('kejuaraan-recipient-box').classList.toggle('hidden', type !== 'kejuaraan');
-        document.getElementById('makrab-recipient-box').classList.toggle('hidden', type !== 'makrab');
+        document.getElementById('makrab-recipient-box').classList.toggle('hidden', !isInvitation);
+        const recipientLabel = document.getElementById('makrab-recipient-label');
+        if (recipientLabel) {
+          recipientLabel.textContent = type === 'kongres'
+            ? 'Ditujukan Kepada (Kongres)'
+            : 'Ditujukan Kepada (Makrab & Ghasuku)';
+        }
+        const formTitle = document.getElementById('makrab-form-title');
+        if (formTitle) {
+          formTitle.textContent = type === 'kongres'
+            ? 'Detail Undangan Kongres'
+            : 'Detail Undangan Makrab & Ghasuku';
+        }
         document.getElementById('form-kejuaraan').classList.toggle('hidden', type !== 'kejuaraan');
-        document.getElementById('form-makrab').classList.toggle('hidden', type !== 'makrab');
+        document.getElementById('form-makrab').classList.toggle('hidden', !isInvitation);
         document.getElementById('form-aktif').classList.toggle('hidden', type !== 'aktif');
 
         document.getElementById('wrap-tgl-undangan').classList.toggle('hidden', type === 'aktif');
         document.getElementById('wrap-tgl-aktif').classList.toggle('hidden', type !== 'aktif');
 
         document.getElementById('body-kejuaraan').classList.toggle('hidden', type !== 'kejuaraan');
-        document.getElementById('body-makrab').classList.toggle('hidden', type !== 'makrab');
+        document.getElementById('body-makrab').classList.toggle('hidden', !isInvitation);
         document.getElementById('body-aktif').classList.toggle('hidden', type !== 'aktif');
 
         const basmalahEl = document.getElementById('preview-basmalah');
@@ -1767,35 +1974,31 @@
         }
 
         const sigBlockDefault = document.getElementById('sig-block-default');
-        sigBlockDefault.classList.toggle('hidden', type === 'makrab');
+        sigBlockDefault.classList.toggle('hidden', isInvitation);
         sigBlockDefault.classList.toggle('sig-aktif', type === 'aktif');
-        document.getElementById('sig-block-makrab').classList.toggle('hidden', type !== 'makrab');
+        document.getElementById('sig-block-makrab').classList.toggle('hidden', !isInvitation);
         const makrabTtdFormWrap = document.getElementById('makrab-ttd-form-wrap');
         if (makrabTtdFormWrap) {
-          makrabTtdFormWrap.classList.toggle('hidden', type !== 'makrab');
+          makrabTtdFormWrap.classList.toggle('hidden', !isInvitation);
         }
         if (lampiranSheet) {
-          lampiranSheet.classList.toggle('hidden', !(type === 'makrab' && showMakrabLampiran));
+          lampiranSheet.classList.toggle('hidden', !(isInvitation && showMakrabLampiran));
         }
 
         previewTtd3Block.classList.toggle('hidden', type !== 'kejuaraan');
         ttd3FormCard.classList.toggle('hidden', type !== 'kejuaraan');
 
+        if (isInvitation) {
+          setMakrabRecipient(recipientByType[type] || (type === 'kongres' ? 'fajri' : 'gatot'));
+        }
+
         requestAnimationFrame(updatePaperScale);
       }
 
-      // Ganti Penerima Khusus Undangan Makrab & Ghasuku
-      function setMakrabRecipient(recipientKey) {
-        const preset = MAKRAB_RECIPIENTS[recipientKey];
+      // Terapkan teks penerima aktif (Makrab / Kongres) ke pratinjau
+      function refreshMakrabRecipientView() {
+        const preset = getResolvedMakrabPreset(activeMakrabRecipient);
         if (!preset) return;
-        activeMakrabRecipient = recipientKey;
-
-        document.querySelectorAll('.makrab-recipient-btn').forEach((btn) => {
-          const isMatch = btn.getAttribute('data-makrab-recipient') === recipientKey;
-          btn.className = isMatch
-            ? 'makrab-recipient-btn rounded-full px-3 py-2 text-center text-xs font-bold transition-all bg-brand-blue text-white shadow-colored'
-            : 'makrab-recipient-btn ui-pill-inactive rounded-full px-3 py-2 text-center text-xs font-semibold transition-all bg-white text-gray-600 border border-gray-200 hover:border-brand-blue hover:text-brand-blue';
-        });
 
         document.getElementById('mk-tujuan-line1').textContent = preset.line1;
         document.getElementById('mk-tujuan-line2').textContent = preset.line2;
@@ -1805,9 +2008,42 @@
         document.getElementById('mk-callout-bold').textContent = preset.calloutBold;
         document.getElementById('mk-callout-suffix').textContent = preset.calloutSuffix;
         document.getElementById('mk-closing-phrase').textContent = preset.closingPhrase;
+      }
 
+      // Ganti Penerima Khusus Undangan Makrab, Ghasuku & Kongres
+      function setMakrabRecipient(recipientKey) {
+        const preset = MAKRAB_RECIPIENTS[recipientKey];
+        if (!preset) return;
+        activeMakrabRecipient = recipientKey;
+        if (isInvitationType(activeLetterType)) {
+          recipientByType[activeLetterType] = recipientKey;
+        }
+
+        document.querySelectorAll('.makrab-recipient-btn').forEach((btn) => {
+          const isMatch = btn.getAttribute('data-makrab-recipient') === recipientKey;
+          btn.className = isMatch
+            ? 'makrab-recipient-btn rounded-full px-3 py-2 text-center text-xs font-bold transition-all bg-brand-blue text-white shadow-colored'
+            : 'makrab-recipient-btn ui-pill-inactive rounded-full px-3 py-2 text-center text-xs font-semibold transition-all bg-white text-gray-600 border border-gray-200 hover:border-brand-blue hover:text-brand-blue';
+        });
+
+        refreshMakrabRecipientView();
         requestAnimationFrame(updatePaperScale);
       }
+
+      // Simpan perubahan langsung baris tujuan (contenteditable) per jenis surat & penerima
+      const mkTujuanLine1El = document.getElementById('mk-tujuan-line1');
+      const mkTujuanLine2El = document.getElementById('mk-tujuan-line2');
+      [mkTujuanLine1El, mkTujuanLine2El].forEach((el, idx) => {
+        if (!el) return;
+        el.addEventListener('input', () => {
+          if (!isInvitationType(activeLetterType)) return;
+          const key = idx === 0 ? 'line1' : 'line2';
+          if (!recipientLineOverrides[activeLetterType][activeMakrabRecipient]) {
+            recipientLineOverrides[activeLetterType][activeMakrabRecipient] = {};
+          }
+          recipientLineOverrides[activeLetterType][activeMakrabRecipient][key] = el.textContent;
+        });
+      });
 
       const makrabSeniorSapaanSelect = document.getElementById('f-makrab-senior-sapaan');
       const makrabSeniorSapaanPreview = document.getElementById('mk-senior-sapaan-preview');
@@ -2280,7 +2516,7 @@
         }
 
         if (source === 'template') {
-          if (rundownTbody) rundownTbody.innerHTML = defaultRundownHtml;
+          if (rundownTbody) rundownTbody.innerHTML = RUNDOWN_HTML_BY_TYPE[activeLetterType] || defaultRundownHtml;
           if (lampiranSourceBadge) lampiranSourceBadge.textContent = 'Template Bawaan';
         } else {
           if (excelRowsCache && excelRowsCache.length > 0) {
@@ -2306,7 +2542,7 @@
             makrabLampiranOptions.classList.toggle('hidden', !showMakrabLampiran);
           }
           if (lampiranSheet) {
-            lampiranSheet.classList.toggle('hidden', !(activeLetterType === 'makrab' && showMakrabLampiran));
+            lampiranSheet.classList.toggle('hidden', !(isInvitationType(activeLetterType) && showMakrabLampiran));
           }
           requestAnimationFrame(updatePaperScale);
         });
@@ -2412,6 +2648,23 @@
         btnReset.addEventListener('click', () => {
           Object.assign(state, DEFAULT_DATA);
           editedKeys.clear();
+          INVITATION_DATA.makrab = pickInvitationFields(DEFAULT_DATA);
+          INVITATION_DATA.kongres = { ...KONGRES_DEFAULTS };
+          LAMPIRAN_TITLE_BY_TYPE.makrab = defaultLampiranTitleHtml;
+          LAMPIRAN_TITLE_BY_TYPE.kongres = KONGRES_LAMPIRAN_TITLE_HTML;
+          RUNDOWN_HTML_BY_TYPE.makrab = defaultRundownHtml;
+          RUNDOWN_HTML_BY_TYPE.kongres = KONGRES_RUNDOWN_HTML;
+          recipientLineOverrides.makrab = {};
+          recipientLineOverrides.kongres = {};
+          recipientByType.makrab = 'gatot';
+          recipientByType.kongres = 'fajri';
+          Object.assign(kejuaraanHeader, {
+            nomor: DEFAULT_DATA.nomor,
+            tglHijri: DEFAULT_DATA.tglHijri,
+            tglMasehi: DEFAULT_DATA.tglMasehi,
+          });
+          if (lampiranTitleEl) lampiranTitleEl.innerHTML = defaultLampiranTitleHtml;
+          if (rundownTbody) rundownTbody.innerHTML = defaultRundownHtml;
           showMakrabLampiran = false;
           excelRowsCache = null;
           seniorBatchList = [];
@@ -2424,11 +2677,11 @@
           setSeniorInputMode('single');
           if (makrabSeniorSapaanSelect) makrabSeniorSapaanSelect.value = DEFAULT_DATA.makrabSeniorSapaan;
           if (makrabSeniorSapaanPreview) makrabSeniorSapaanPreview.textContent = DEFAULT_DATA.makrabSeniorSapaan;
-          setLampiranSource('template');
           hydrateInitialValues();
-          setLetterType('kejuaraan');
+          setLetterType('kejuaraan', true);
           setRecipient('danang');
           setMakrabRecipient('gatot');
+          setLampiranSource('template');
           showToast('Isi surat dikembalikan ke contoh awal.');
         });
       }
@@ -2609,19 +2862,21 @@
           const rec = KEJUARAAN_RECIPIENTS[activeRecipient];
           return `Surat_Undangan_Kejuaraan_${sanitizeFileName(rec ? rec.label : 'UKM')}.${ext}`;
         }
-        if (activeLetterType === 'makrab') {
+        if (isInvitationType(activeLetterType)) {
+          const typeLabel = activeLetterType === 'kongres' ? 'Kongres' : 'Makrab';
           if (activeMakrabRecipient === 'senior') {
-            return `Surat_Undangan_Makrab_${sanitizeFileName(state.makrabSeniorNama || 'Senior')}.${ext}`;
+            return `Surat_Undangan_${typeLabel}_${sanitizeFileName(state.makrabSeniorNama || 'Senior')}.${ext}`;
           }
-          const rec = MAKRAB_RECIPIENTS[activeMakrabRecipient];
-          return `Surat_Undangan_Makrab_${sanitizeFileName(rec ? rec.label : 'UKM')}.${ext}`;
+          const rec = getResolvedMakrabPreset(activeMakrabRecipient);
+          return `Surat_Undangan_${typeLabel}_${sanitizeFileName(rec ? rec.label : 'UKM')}.${ext}`;
         }
         return `Surat_Keterangan_Aktif_${sanitizeFileName(state.aktifNama || 'Mahasiswa')}.${ext}`;
       }
 
       function getSeniorBatchFilename(item, idx, ext) {
         const numPrefix = (item.nomor || '').split('/')[0].replace(/[^a-zA-Z0-9]/g, '') || String(idx + 1).padStart(3, '0');
-        return `${numPrefix}_Surat_Undangan_Makrab_${sanitizeFileName(item.nama || 'Senior')}.${ext}`;
+        const typeLabel = activeLetterType === 'kongres' ? 'Kongres' : 'Makrab';
+        return `${numPrefix}_Surat_Undangan_${typeLabel}_${sanitizeFileName(item.nama || 'Senior')}.${ext}`;
       }
 
       async function imageUrlToDataUrl(src) {
@@ -2759,8 +3014,8 @@
               ${state.ttd3Nim ? `<div>${escapeHtml(state.ttd3Nim)}</div>` : ''}
             </div>
           `;
-        } else if (activeLetterType === 'makrab') {
-          const rec = MAKRAB_RECIPIENTS[activeMakrabRecipient];
+        } else if (isInvitationType(activeLetterType)) {
+          const rec = getResolvedMakrabPreset(activeMakrabRecipient);
           const tujuanHtml = rec.isSenior
             ? `<div><b>Yth.</b></div><div><b>${escapeHtml(state.makrabSeniorSapaan)} ${escapeHtml(state.makrabSeniorNama)}</b></div><div><b>Di tempat</b></div>`
             : `<div><b>${escapeHtml(rec.line1)}</b></div><div><b>${escapeHtml(rec.line2)}</b></div><div><b>Di tempat</b></div>`;
@@ -2881,7 +3136,7 @@
         }
 
         let lampiranWordHtml = '';
-        if (activeLetterType === 'makrab' && showMakrabLampiran) {
+        if (isInvitationType(activeLetterType) && showMakrabLampiran) {
           const titleEl = document.getElementById('makrab-lampiran-title');
           const tableEl = document.getElementById('makrab-rundown-table');
           lampiranWordHtml = `
@@ -2989,7 +3244,7 @@
             const url = URL.createObjectURL(zipBlob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `Word_Surat_Undangan_Makrab_Senior_${seniorBatchList.length}_Surat.zip`;
+            link.download = `Word_Surat_Undangan_${activeLetterType === 'kongres' ? 'Kongres' : 'Makrab'}_Senior_${seniorBatchList.length}_Surat.zip`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -3023,7 +3278,7 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `Gabungan_Surat_Undangan_Makrab_Senior_${seniorBatchList.length}_Surat.doc`;
+            link.download = `Gabungan_Surat_Undangan_${activeLetterType === 'kongres' ? 'Kongres' : 'Makrab'}_Senior_${seniorBatchList.length}_Surat.doc`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -3190,7 +3445,7 @@
             const url = URL.createObjectURL(zipBlob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `PDF_Surat_Undangan_Makrab_Senior_${seniorBatchList.length}_Surat.zip`;
+            link.download = `PDF_Surat_Undangan_${activeLetterType === 'kongres' ? 'Kongres' : 'Makrab'}_Senior_${seniorBatchList.length}_Surat.zip`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -3215,7 +3470,7 @@
             return;
           }
 
-          const includeLampiran = activeLetterType === 'makrab' && showMakrabLampiran;
+          const includeLampiran = isInvitationType(activeLetterType) && showMakrabLampiran;
           const exportClone = await buildCleanPdfClone(includeLampiran);
 
           html2pdf()
@@ -3240,7 +3495,7 @@
           const activeBody =
             activeLetterType === 'kejuaraan'
               ? document.getElementById('body-kejuaraan')
-              : activeLetterType === 'makrab'
+              : isInvitationType(activeLetterType)
               ? document.getElementById('body-makrab')
               : document.getElementById('body-aktif');
 
@@ -3248,7 +3503,7 @@
             `${KOP_STATIC.kopTop}\n${KOP_STATIC.kopMain}\n${KOP_STATIC.kopUniv}\n${KOP_STATIC.kopAddress}\n`,
             activeBody ? activeBody.innerText.trim() : '',
           ];
-          if (activeLetterType === 'makrab') {
+          if (isInvitationType(activeLetterType)) {
             textParts.push(`\nKetua Pelaksana: ${state.makrabKetuaNama} (${state.makrabKetuaNim})`);
             textParts.push(`Sekretaris Pelaksana: ${state.makrabSekreNama} (${state.makrabSekreNim})`);
             textParts.push(`Mengetahui, ${state.ttd1Jabatan}: ${state.ttd1Nama} (${state.ttd1Nim})`);

@@ -1,6 +1,7 @@
 @php
     $pengaturan = \App\Models\PengaturanProfil::instance();
     $sidebarLogo = $pengaturan->logoUnitUrl() ?: (file_exists(public_path('tkd uad logo hd .png')) ? asset('tkd uad logo hd .png') : null);
+    $faviconPath = $pengaturan->logoUnitUrl() ?: asset('favicon.ico');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -8,7 +9,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Dashboard Sekretaris â€” UKM Taekwondo</title>
+    <title>Dashboard Sekretaris &mdash; UKM Taekwondo UAD</title>
+    <link rel="icon" href="{{ $faviconPath }}">
 
     <!-- Google Fonts: Poppins (Headings) & Inter (Body/UI) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -380,7 +382,7 @@
             @endif
             <div class="min-w-0">
                 <h1 class="font-poppins font-extrabold text-sm sm:text-base text-gray-900 leading-tight truncate">UKM Taekwondo</h1>
-                <p id="mobile-page-subtitle" class="text-[10px] sm:text-[11px] font-medium text-gray-400 truncate">Sekretaris â€” Dashboard</p>
+                <p id="mobile-page-subtitle" class="text-[10px] sm:text-[11px] font-medium text-gray-400 truncate">Sekretaris - Dashboard</p>
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -811,11 +813,11 @@
                     <div>
                         <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Kode Surat *</label>
                         <select id="out-code" onchange="handleOutgoingCodeChange(true)" class="w-full px-4 py-3 rounded-2xl border border-gray-200 text-sm bg-white focus:outline-none focus:border-brand-blue focus:ring-4 focus:ring-brand-light">
-                            <option value="A">A â€” Proposal</option>
-                            <option value="B">B â€” LPJ</option>
-                            <option value="C">C â€” Surat Keterangan</option>
-                            <option value="D" selected>D â€” Surat Permohonan</option>
-                            <option value="E">E â€” Lain-lain (Undangan, dll)</option>
+                            <option value="A">A - Proposal</option>
+                            <option value="B">B - LPJ</option>
+                            <option value="C">C - Surat Keterangan</option>
+                            <option value="D" selected>D - Surat Permohonan</option>
+                            <option value="E">E - Lain-lain (Undangan, dll)</option>
                         </select>
                     </div>
                     <div>
@@ -1195,13 +1197,13 @@
             });
 
             const subtitles = {
-                dashboard: 'Sekretaris â€” Dashboard',
-                'surat-masuk': 'Sekretaris â€” Surat Masuk',
-                'surat-keluar': 'Sekretaris â€” Surat Keluar',
-                arsip: 'Sekretaris â€” Notulensi & Arsip'
+                dashboard: 'Sekretaris - Dashboard',
+                'surat-masuk': 'Sekretaris - Surat Masuk',
+                'surat-keluar': 'Sekretaris - Surat Keluar',
+                arsip: 'Sekretaris - Notulensi & Arsip'
             };
             const subtitleEl = document.getElementById('mobile-page-subtitle');
-            if (subtitleEl) subtitleEl.textContent = subtitles[pageName] || 'Sekretaris â€” Dashboard';
+            if (subtitleEl) subtitleEl.textContent = subtitles[pageName] || 'Sekretaris - Dashboard';
 
             renderAll();
         }
@@ -1385,8 +1387,8 @@
             if (!dates.length) return '';
 
             const labelRegexes = [
-                /Hari\s*[/,]?\s*Tanggal\s*[:ï¼š]/gi,
-                /Tanggal\s*[:ï¼š]/gi,
+                /Hari\s*[/,]?\s*Tanggal\s*[:：]/gi,
+                /Tanggal\s*[:：]/gi,
                 /dilaksanakan\s+pada/gi
             ];
             const candidates = [];
@@ -1412,12 +1414,12 @@
         }
 
         function parseNomorSurat(text) {
-            const match = String(text || '').match(/(?:Nomor|No\.?)\s*[:ï¼š]\s*([^\n\r]+)/i);
+            const match = String(text || '').match(/(?:Nomor|No\.?)\s*[:：]\s*([^\n\r]+)/i);
             return match ? match[1].replace(/\s+/g, '').trim() : '';
         }
 
         function parsePerihalSurat(text) {
-            const match = String(text || '').match(/(?:Perihal|Hal)\s*[:ï¼š]\s*([^\n\r]+)/i);
+            const match = String(text || '').match(/(?:Perihal|Hal)\s*[:：]\s*([^\n\r]+)/i);
             return match ? match[1].trim().replace(/\s{2,}/g, ' ') : '';
         }
 
@@ -1439,7 +1441,7 @@
                 /@/.test(line) ||
                 /\bYth\b/i.test(line) ||
                 /\bKepada\b/i.test(line) ||
-                /\d{4}[\s\-â€“]+\d{3,}/.test(line)
+                /\d{4}[\s-]+\d{3,}/.test(line)
             );
             const isExcludedLine = line => {
                 const normalized = line.toUpperCase().replace(/[^A-Z\s]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1913,7 +1915,7 @@
                             <span class="text-[11px] text-gray-400">${escapeHtml(item.date)}</span>
                         </div>
                         <p class="font-bold text-sm text-gray-900 break-words">${escapeHtml(item.subject)}</p>
-                        <p class="text-xs text-gray-500 break-words">${escapeHtml(item.party)} â€¢ <span class="font-semibold">${escapeHtml(item.number)}</span></p>
+                        <p class="text-xs text-gray-500 break-words">${escapeHtml(item.party)} - <span class="font-semibold">${escapeHtml(item.number)}</span></p>
                         <div class="pt-1">${renderFilePill(item.raw, item.collection)}</div>
                     </div>
                 `;
@@ -1969,7 +1971,7 @@
                         <span class="inline-block px-2.5 py-0.5 rounded-xl bg-white font-poppins font-bold text-[11px] text-brand-blue border border-brand-light break-all">${escapeHtml(l.nomor_surat)}</span>
                         <p class="font-bold text-sm text-gray-900 break-words">${escapeHtml(l.isi_surat)}</p>
                         <p class="text-xs text-gray-600 break-words">Pengirim: ${escapeHtml(l.pengirim)}</p>
-                        <p class="text-[11px] text-gray-400">Masuk: ${escapeHtml(formatDate(l.tanggal_masuk))} â€¢ Kegiatan: ${escapeHtml(formatDate(l.tanggal_kegiatan))}</p>
+                        <p class="text-[11px] text-gray-400">Masuk: ${escapeHtml(formatDate(l.tanggal_masuk))} - Kegiatan: ${escapeHtml(formatDate(l.tanggal_kegiatan))}</p>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
                         ${renderFilePill(l, 'incomingLetters')}

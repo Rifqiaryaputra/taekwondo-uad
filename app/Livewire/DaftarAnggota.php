@@ -9,9 +9,12 @@ use App\Models\Fakultas;
 use App\Models\ProgramStudi;
 use App\Services\AnggotaService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -76,6 +79,16 @@ class DaftarAnggota extends Component
 
     public $foto;
 
+    public string $bpjstkNomor = '';
+
+    public $bpjstkBerkas;
+
+    public $ktmBerkas;
+
+    public ?string $bpjstkLama = null;
+
+    public ?string $ktmLama = null;
+
     public function mount(): void
     {
         $this->sekretarisContext = auth()->user()?->role === 'sekretaris'
@@ -95,6 +108,24 @@ class DaftarAnggota extends Component
     private function ensureCanManage(): void
     {
         abort_unless($this->canManageAnggota(), 403);
+    }
+
+    /**
+     * Dokumen pribadi (BPJSTK & KTM) hanya boleh dikelola dari konteks
+     * Sekretaris oleh role admin/sekretaris, bukan dari halaman absensi.
+     */
+    private function canManageDokumen(): bool
+    {
+        $user = auth()->user();
+
+        return $this->sekretarisContext
+            && $user !== null
+            && in_array($user->role, ['admin', 'sekretaris'], true);
+    }
+
+    private function ensureCanManageDokumen(): void
+    {
+        abort_unless($this->canManageDokumen(), 403);
     }
 
     protected function filteredQuery(): Builder
@@ -165,6 +196,11 @@ class DaftarAnggota extends Component
         $this->fakultas_id = (string) $item->fakultas_id;
         $this->program_studi_id = (string) $item->program_studi_id;
         $this->bpjs = $item->no_bpjs ?? '';
+        $this->bpjstkNomor = $item->bpjstk_nomor ?? '';
+        $this->bpjstkLama = $this->canManageDokumen() ? $item->bpjstk_path : null;
+        $this->ktmLama = $this->canManageDokumen() ? $item->ktm_path : null;
+        $this->bpjstkBerkas = null;
+        $this->ktmBerkas = null;
         $this->status_anggota = $item->status_anggota ?? Anggota::STATUS_AKTIF;
         $this->showForm = true;
     }
@@ -191,6 +227,9 @@ class DaftarAnggota extends Component
             'nama' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z\s\.\']+$/'],
             'nim' => ['required', 'numeric', 'digits:10', Rule::unique('anggota', 'nim')->ignore($this->editingId)],
             'bpjs' => ['nullable', 'string', 'max:50'],
+            'bpjstkNomor' => ['nullable', 'string', 'max:50'],
+            'bpjstkBerkas' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
+            'ktmBerkas' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
             'status_anggota' => ['required', Rule::in(Anggota::statusList())],
             'foto' => ['nullable', 'image', 'mimes:png,jpg,jpeg', 'max:2048'],
             'foto_cropped_base64' => ['nullable', 'string', 'max:2000000', function (string $attribute, mixed $value, \Closure $fail) {
@@ -266,6 +305,7 @@ class DaftarAnggota extends Component
         ]);
 
         $service->createUser($anggota);
+        $this->simpanDokumenAnggota($anggota);
     }
 
     private function updateAnggota(AnggotaService $service): void
@@ -299,6 +339,91 @@ class DaftarAnggota extends Component
         }
 
         $anggota->save();
+        $this->simpanDokumenAnggota($anggota);
+    }
+
+    private function simpanDokumenAnggota(Anggota $anggota): void
+    {
+        if (! $this->canManageDokumen()) {
+            return;
+        }
+
+        $nomor = trim($this->bpjstkNomor);
+        $anggota->bpjstk_nomor = $nomor !== '' ? $nomor : null;
+
+        if ($this->bpjstkBerkas instanceof UploadedFile) {
+            $oldPath = $anggota->bpjstk_path;
+            $anggota->bpjstk_path = $this->storeDokumenAnggota($this->bpjstkBerkas, 'bpjstk', $anggota->id_anggota ?: (string) $anggota->id);
+
+            if ($oldPath && $oldPath !== $anggota->bpjstk_path) {
+                Storage::disk('public')->delete($oldPath);
+            }
+        }
+
+        if ($this->ktmBerkas instanceof UploadedFile) {
+            $oldPath = $anggota->ktm_path;
+            $anggota->ktm_path = $this->storeDokumenAnggota($this->ktmBerkas, 'ktm', $anggota->id_anggota ?: (string) $anggota->id);
+
+            if ($oldPath && $oldPath !== $anggota->ktm_path) {
+                Storage::disk('public')->delete($oldPath);
+            }
+        }
+
+        $anggota->save();
+    }
+
+    private function storeDokumenAnggota(UploadedFile $file, string $folder, string $prefix): string
+    {
+        $extension = strtolower((string) ($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg'));
+
+        if (! in_array($extension, ['jpg', 'jpeg', 'png', 'pdf'], true)) {
+            $extension = 'jpg';
+        }
+
+        $safePrefix = preg_replace('/[^A-Za-z0-9\-_]+/', '_', $prefix) ?: 'anggota';
+        $filename = $safePrefix.'_'.now()->timestamp.'_'.Str::lower(Str::random(8)).'.'.$extension;
+        $path = $file->storeAs('dokumen-anggota/'.$folder, $filename, 'public');
+
+        if (! is_string($path) || $path === '') {
+            throw new \RuntimeException('Gagal menyimpan file dokumen anggota.');
+        }
+
+        return $path;
+    }
+
+    public function hapusDokumen(string $jenis): void
+    {
+        $this->ensureCanManageDokumen();
+
+        if (! in_array($jenis, ['bpjstk', 'ktm'], true)) {
+            return;
+        }
+
+        $anggotaId = $this->editingId ?? $this->viewingId;
+
+        if (! $anggotaId) {
+            return;
+        }
+
+        $anggota = Anggota::findOrFail($anggotaId);
+        $kolom = $jenis === 'bpjstk' ? 'bpjstk_path' : 'ktm_path';
+        $path = $anggota->{$kolom};
+
+        if (filled($path)) {
+            Storage::disk('public')->delete($path);
+            $anggota->{$kolom} = null;
+            $anggota->save();
+        }
+
+        if ($jenis === 'bpjstk') {
+            $this->bpjstkLama = null;
+            $this->bpjstkBerkas = null;
+        } else {
+            $this->ktmLama = null;
+            $this->ktmBerkas = null;
+        }
+
+        $this->notify($jenis === 'bpjstk' ? 'File BPJSTK berhasil dihapus.' : 'File KTM berhasil dihapus.');
     }
 
     public function openView(int $id): void
@@ -336,6 +461,11 @@ class DaftarAnggota extends Component
             $service->deleteFile($anggota->qr_code);
             if ($anggota->foto_dobok) {
                 $service->deleteFile($anggota->foto_dobok);
+            }
+            foreach (['bpjstk_path', 'ktm_path'] as $kolomDokumen) {
+                if (filled($anggota->{$kolomDokumen})) {
+                    Storage::disk('public')->delete($anggota->{$kolomDokumen});
+                }
             }
             $anggota->delete();
         }
@@ -432,6 +562,11 @@ class DaftarAnggota extends Component
         $this->fakultas_id = '';
         $this->program_studi_id = '';
         $this->bpjs = '';
+        $this->bpjstkNomor = '';
+        $this->bpjstkBerkas = null;
+        $this->ktmBerkas = null;
+        $this->bpjstkLama = null;
+        $this->ktmLama = null;
         $this->status_anggota = Anggota::STATUS_AKTIF;
     }
 
@@ -446,6 +581,7 @@ class DaftarAnggota extends Component
                 ? ProgramStudi::where('fakultas_id', $this->fakultasFilter)->get()
                 : ProgramStudi::all(),
             'canManage' => $this->canManageAnggota(),
+            'canDokumen' => $this->canManageDokumen(),
         ]);
     }
 }

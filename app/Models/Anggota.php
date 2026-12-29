@@ -33,6 +33,9 @@ class Anggota extends Model
         'fakultas_id',
         'program_studi_id',
         'no_bpjs',
+        'bpjstk_nomor',
+        'bpjstk_path',
+        'ktm_path',
         'status_anggota',
         'qr_code',
         'qr_svg',
@@ -117,6 +120,27 @@ class Anggota extends Model
         }
 
         return null;
+    }
+
+    public function getBpjstkUrlAttribute(): ?string
+    {
+        return $this->dokumenUrl($this->bpjstk_path);
+    }
+
+    public function getKtmUrlAttribute(): ?string
+    {
+        return $this->dokumenUrl($this->ktm_path);
+    }
+
+    private function dokumenUrl(?string $path): ?string
+    {
+        $path = trim((string) $path);
+
+        if ($path === '') {
+            return null;
+        }
+
+        return asset('storage/'.ltrim($path, '/'));
     }
 
     public function user(): HasOne

@@ -75,6 +75,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Dipindahkan ke Sekretaris (Full Akses)
         Route::get('/data-anggota', [AnggotaController::class, 'index'])->name('anggota.index');
         Route::get('/data-anggota/export', [AnggotaController::class, 'export'])->name('anggota.export');
+        Route::get('/data-anggota/{anggota}/download-foto', [AnggotaController::class, 'downloadFoto'])->name('anggota.foto.download');
+        Route::get('/data-anggota/{anggota}/dokumen/{jenis}/lihat', [AnggotaController::class, 'previewDokumen'])->name('anggota.dokumen.preview');
+        Route::get('/data-anggota/{anggota}/dokumen/{jenis}/download', [AnggotaController::class, 'downloadDokumen'])->name('anggota.dokumen.download');
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     });
 
